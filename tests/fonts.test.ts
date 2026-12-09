@@ -28,7 +28,13 @@ test('every @font-face uses a WOFF2 file shipped in fonts/, with font-display: s
     total += statSync(file).size;
   }
   assert.ok(total < 200 * 1024, `fonts stay small (${total} bytes)`);
-  for (const lic of ['LICENSE-Inter.txt', 'LICENSE-JetBrainsMono.txt']) assert.match(read(`fonts/${lic}`), /SIL Open Font License, Version 1\.1/);
+  const licences = { 'LICENSE-Inter.txt': 'Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)', 'LICENSE-JetBrainsMono.txt': 'Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)' };
+  for (const [lic, copyright] of Object.entries(licences)) {
+    const text = read(`fonts/${lic}`);
+    assert.equal(text.split('\n')[0], copyright, `${lic} starts with one clean copyright line`);
+    assert.doesNotMatch(text, /Italic|\.ttf/, `${lic} names no file we do not ship`);
+    assert.match(text, /SIL Open Font License, Version 1\.1/);
+  }
 });
 
 test('the font files cover every family and weight the tokens use', () => {
