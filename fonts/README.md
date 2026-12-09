@@ -26,7 +26,7 @@ SHA-256:
 
 ## Licence
 
-Both fonts are under the SIL Open Font License 1.1: `LICENSE-Inter.txt` and `LICENSE-JetBrainsMono.txt` (copied from the packages). Keep them with the font files.
+Both fonts are under the SIL Open Font License 1.1: `LICENSE-Inter.txt` and `LICENSE-JetBrainsMono.txt` (copied from the packages, with the copyright line cleaned up: the packages join it with one for an italic file not shipped here). Keep them with the font files.
 
 ## Updating
 
