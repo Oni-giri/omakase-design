@@ -177,3 +177,26 @@ test('A modal opened while nothing had focus leaves focus on the page when it cl
   await page.keyboard.press('Escape');
   assert.equal(await active(), 'BODY');
 });
+
+test('Select: hidden or display none hides the arrow too, in React and in HTML', async () => {
+  await scene('Selects');
+  const shown = await page.evaluate(() => ['#hidden', '#none', '#html-hidden'].map((s) => {
+    const icon = document.querySelector(`${s} .om-ic`)!;
+    return icon.getBoundingClientRect().width > 0;
+  }));
+  assert.deepEqual(shown, [false, false, false]);
+});
+
+test('Select: the arrow sits 12px from the end, also right to left', async () => {
+  await scene('Selects');
+  const gaps = await page.evaluate(() => ['#ltr', '#rtl'].map((s) => {
+    const sel = document.querySelector(`${s} select`)!.getBoundingClientRect();
+    const icon = document.querySelector(`${s} .om-ic`)!.getBoundingClientRect();
+    const pad = getComputedStyle(document.querySelector(`${s} select`)!);
+    return { start: Math.round(icon.left - sel.left), end: Math.round(sel.right - icon.right), padLeft: pad.paddingLeft, padRight: pad.paddingRight };
+  }));
+  assert.equal(gaps[0]!.end, 12);
+  assert.equal(gaps[0]!.padRight, '36px');
+  assert.equal(gaps[1]!.start, 12, 'right to left: the arrow is on the left');
+  assert.equal(gaps[1]!.padLeft, '36px');
+});
