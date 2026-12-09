@@ -8,6 +8,7 @@ const steps = [
   ['Style check on react/ and examples/', 'node', ['scripts/check.mjs', 'react', 'examples']],
   ['Type check with React 19', 'node', ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json']],
   ['Tests with React 19', 'node', ['scripts/test.mjs']],
+  ['Browser tests in Chromium', 'node', ['scripts/test-browser.mjs']],
 ];
 let failed = 0;
 for (const [name, cmd, args] of steps) {
