@@ -30,7 +30,7 @@ The agent then installs the system on its first UI task (`skill/omakase/install.
 | `docs/` | Principles, component catalogue, page patterns, screenshots. |
 | `scripts/build.mjs` | Regenerates the generated files (`node scripts/build.mjs`, no dependencies). |
 | `scripts/check.mjs` | Style check for an app's code: pills, grey fills, side sheets, hard-coded colours… |
-| `scripts/verify.mjs`, `tests/` | Checks for this repo (`npm install`, then `npm run verify`): generated files up to date, style check, type check and tests with React 19. Dev-only; apps get no dependency. |
+| `scripts/verify.mjs`, `tests/` | Checks for this repo (`npm install`, `npx playwright-core install chromium` once, then `npm run verify`): generated files up to date, style check, type check, tests with React 19 in jsdom and in headless Chromium. Dev-only; apps get no dependency. |
 | `skill/omakase/` | Drop-in agent skill: `SKILL.md` and `install.sh`. |
 
 ## Versions
