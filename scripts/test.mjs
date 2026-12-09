@@ -16,5 +16,5 @@ await build({
   bundle: true, platform: 'node', format: 'esm', target: 'node22', jsx: 'automatic', packages: 'external', sourcemap: 'inline', logLevel: 'warning',
 });
 const files = tests.map((f) => `${out}/${f.replace(/\.tsx?$/, '.mjs')}`);
-const r = spawnSync(process.execPath, ['--enable-source-maps', '--import', setup, '--test', '--test-concurrency=1', ...files], { stdio: 'inherit', cwd: root });
+const r = spawnSync(process.execPath, ['--enable-source-maps', '--import', setup, '--test', '--test-concurrency=1', '--test-timeout=20000', ...files], { stdio: 'inherit', cwd: root, timeout: 120000 });
 process.exit(r.status ?? 1);

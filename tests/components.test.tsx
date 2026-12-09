@@ -28,6 +28,11 @@ const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = docu
   assert.ok(el, `no element matches ${sel}`);
   return el;
 };
+/** Element identity check that never prints whole jsdom objects (their inspection can use gigabytes of memory). */
+const describe = (el: unknown) => el instanceof Element ? `<${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className ? '.' + String(el.className).replace(/ /g, '.') : ''}>` : String(el);
+function same(actual: unknown, expected: unknown, message = 'not the same element') {
+  if (actual !== expected) assert.fail(`${message}: got ${describe(actual)}, expected ${describe(expected)}`);
+}
 const key = (el: Element, k: string, init: KeyboardEventInit = {}) =>
   act(() => { el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init })); });
 const click = (el: HTMLElement) => act(() => { el.click(); });
@@ -108,7 +113,7 @@ test('OmakaseLinkProvider sets the link component for NavItem, Breadcrumb and St
   assert.equal(runs.getAttribute('href'), '/app/runs');
   assert.equal(runs.getAttribute('aria-current'), 'page');
   assert.ok(runs.classList.contains('om-nav-on'));
-  assert.equal(navRef, runs, 'ref reaches the anchor through the link component');
+  same(navRef, runs, 'ref reaches the anchor through the link component');
   assert.equal($<HTMLAnchorElement>('a[data-other]').getAttribute('href'), '/repos');
   assert.equal($<HTMLAnchorElement>('.om-crumbs a').dataset.router, 'yes');
   const tabs = $('nav.om-tabs');
@@ -119,7 +124,7 @@ test('OmakaseLinkProvider sets the link component for NavItem, Breadcrumb and St
   assert.equal(links[1]!.getAttribute('aria-current'), 'page');
   assert.ok(links[1]!.classList.contains('om-stab-on'));
   assert.equal(links[0]!.hasAttribute('aria-current'), false);
-  assert.equal(tabs.querySelector('[role="tab"]'), null);
+  same(tabs.querySelector('[role="tab"]'), null);
 });
 
 test('link tabs keep modifier clicks for the browser (the link component decides)', () => {
@@ -144,18 +149,18 @@ test('StatusTabs buttons: custom icon, onChange, roving tabindex and arrow keys'
   assert.equal(tabs.length, 3);
   assert.equal($('[role="tablist"]').getAttribute('aria-label'), 'Filter by status');
   assert.ok(tabs[1]!.querySelector('[data-icon="needs-you"]'), 'custom icon shown');
-  assert.equal(tabs[1]!.querySelector('.om-st'), null);
+  same(tabs[1]!.querySelector('.om-st'), null);
   assert.ok(tabs[2]!.querySelector('.om-st-ret'), 'status glyph still works');
   assert.deepEqual(tabs.map((t) => t.tabIndex), [0, -1, -1]);
   act(() => tabs[0]!.focus());
   key(tabs[0]!, 'ArrowRight');
-  assert.equal(document.activeElement, tabs[1]);
+  same(document.activeElement, tabs[1]);
   key(tabs[1]!, 'End');
-  assert.equal(document.activeElement, tabs[2]);
+  same(document.activeElement, tabs[2]);
   key(tabs[2]!, 'ArrowRight');
-  assert.equal(document.activeElement, tabs[0], 'wraps around');
+  same(document.activeElement, tabs[0], 'wraps around');
   key(tabs[0]!, 'ArrowLeft');
-  assert.equal(document.activeElement, tabs[2]);
+  same(document.activeElement, tabs[2]);
   click(tabs[2]!);
   assert.deepEqual(changes, ['failed']);
   assert.equal(tabs[2]!.getAttribute('aria-selected'), 'true');
@@ -172,7 +177,7 @@ test('Segmented: arrow keys move the selection like radio buttons', () => {
   act(() => radios[0]!.focus());
   key(radios[0]!, 'ArrowRight');
   assert.equal(radios[1]!.getAttribute('aria-checked'), 'true');
-  assert.equal(document.activeElement, radios[1]);
+  same(document.activeElement, radios[1]);
   assert.deepEqual(radios.map((r) => r.tabIndex), [-1, 0]);
 });
 
@@ -198,22 +203,22 @@ test('Modal: focus moves in, Tab stays inside, Esc closes, focus returns, and th
   const dialog = $('[role="dialog"]');
   assert.equal(dialog.getAttribute('aria-modal'), 'true');
   assert.equal(document.getElementById(dialog.getAttribute('aria-labelledby')!)!.textContent, 'Trigger a run');
-  assert.equal(document.activeElement, $('#repo'), 'first field in the body gets focus');
+  same(document.activeElement, $('#repo'), 'first field in the body gets focus');
   assert.equal(document.documentElement.style.overflow, 'hidden', 'background scroll locked');
   const close = $<HTMLButtonElement>('button[aria-label="Close"]');
   const start = $<HTMLButtonElement>('#start');
   act(() => start.focus());
   key(start, 'Tab');
-  assert.equal(document.activeElement, close, 'Tab on the last element wraps to the first');
+  same(document.activeElement, close, 'Tab on the last element wraps to the first');
   key(close, 'Tab', { shiftKey: true });
-  assert.equal(document.activeElement, start, 'Shift-Tab on the first element wraps to the last');
+  same(document.activeElement, start, 'Shift-Tab on the first element wraps to the last');
   act(() => opener.focus());
   key(opener, 'Tab');
   assert.ok(dialog.contains(document.activeElement), 'Tab from outside comes back inside');
   key(document.activeElement!, 'Escape');
   assert.equal(closes, 1);
-  assert.equal(document.querySelector('[role="dialog"]'), null);
-  assert.equal(document.activeElement, opener, 'focus returns to the opener');
+  same(document.querySelector('[role="dialog"]'), null);
+  same(document.activeElement, opener, 'focus returns to the opener');
   assert.equal(document.documentElement.style.overflow, '', 'scroll lock released');
 });
 
@@ -222,9 +227,9 @@ test('Modal: an autoFocus field keeps focus, and the opener still gets it back',
   const opener = $<HTMLButtonElement>('#opener');
   act(() => opener.focus());
   click(opener);
-  assert.equal(document.activeElement, $('#name'));
+  same(document.activeElement, $('#name'));
   click($('#cancel'));
-  assert.equal(document.activeElement, opener);
+  same(document.activeElement, opener);
 });
 
 test('Modal: initialFocus, scrim clicks, and a dialog with nothing focusable in its body', () => {
@@ -237,7 +242,7 @@ test('Modal: initialFocus, scrim clicks, and a dialog with nothing focusable in 
     </>;
   }
   render(<M />);
-  assert.equal(document.activeElement, $('#keep'));
+  same(document.activeElement, $('#keep'));
   const overlay = $('.om-overlay');
   const dialog = $('[role="dialog"]');
   act(() => { dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); overlay.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
@@ -248,7 +253,7 @@ test('Modal: initialFocus, scrim clicks, and a dialog with nothing focusable in 
   assert.equal(closes, 1);
 
   render(<O.Modal open title="Info" onClose={() => {}}>Nothing to focus.</O.Modal>);
-  assert.equal(document.activeElement, $('[role="dialog"]'), 'the dialog itself takes focus');
+  same(document.activeElement, $('[role="dialog"]'), 'the dialog itself takes focus');
 });
 
 test('Esc closes only the topmost dialog', () => {
@@ -275,21 +280,21 @@ test('CommandPalette: focus in the input, arrows set the active option, Enter ru
   act(() => k.focus());
   click(k);
   const input = $<HTMLInputElement>('input[role="combobox"]');
-  assert.equal(document.activeElement, input);
+  same(document.activeElement, input);
   const first = input.getAttribute('aria-activedescendant')!;
   assert.equal(document.getElementById(first)!.textContent, 'Runs');
   key(input, 'ArrowDown');
   assert.equal(document.getElementById(input.getAttribute('aria-activedescendant')!)!.textContent, 'Repositories');
   key(input, 'Tab');
-  assert.equal(document.activeElement, input, 'Tab stays in the palette');
+  same(document.activeElement, input, 'Tab stays in the palette');
   key(input, 'Enter');
   assert.deepEqual(ran, ['repos']);
-  assert.equal(document.querySelector('[role="dialog"]'), null);
-  assert.equal(document.activeElement, k);
+  same(document.querySelector('[role="dialog"]'), null);
+  same(document.activeElement, k);
   click(k);
   key($('input[role="combobox"]'), 'Escape');
-  assert.equal(document.querySelector('[role="dialog"]'), null);
-  assert.equal(document.activeElement, k);
+  same(document.querySelector('[role="dialog"]'), null);
+  same(document.activeElement, k);
 });
 
 test('Select draws its own arrow; refs are plain props', () => {
@@ -303,7 +308,7 @@ test('Select draws its own arrow; refs are plain props', () => {
     <O.Input ref={input} /><O.Textarea ref={area} style={{ height: 80 }} /><O.Button ref={button}>Go</O.Button>
   </>);
   const wrap = $('.om-select');
-  assert.equal(wrap.firstElementChild, select.current);
+  same(wrap.firstElementChild, select.current);
   assert.ok(select.current!.classList.contains('om-fld') && select.current!.classList.contains('x'));
   assert.ok(wrap.querySelector('svg.om-ic[aria-hidden="true"]'), 'chevron drawn, hidden from screen readers');
   assert.equal($('#m').parentElement!.classList.contains('om-select'), false, 'no arrow on a multiple select');
