@@ -2,7 +2,7 @@
 // (#tab, #stack, ...). Bundled for the browser by scripts/test-browser.mjs.
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Modal, Toast } from '../../react';
+import { Modal, Select, Toast } from '../../react';
 
 /** Hooks the tests call through page.evaluate. */
 const hooks: Record<string, unknown> = {};
@@ -99,6 +99,17 @@ function Return() {
   </div>;
 }
 
-const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return };
+/** Selects that are hidden, sized by the app, or in a right-to-left page. */
+function Selects() {
+  return <div style={{ width: 600 }}>
+    <div id="hidden"><Select aria-label="h" hidden><option>x</option></Select></div>
+    <div id="none"><Select aria-label="n" style={{ display: 'none' }}><option>x</option></Select></div>
+    <div id="html-hidden"><span className="om-select"><select className="om-fld" aria-label="hh" hidden><option>x</option></select><svg className="om-ic" width="14" height="14" /></span></div>
+    <div id="ltr"><Select aria-label="l" style={{ width: 300 }}><option>left to right</option></Select></div>
+    <div id="rtl" dir="rtl"><Select aria-label="r" style={{ width: 300 }}><option>right to left</option></Select></div>
+  </div>;
+}
+
+const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects };
 const Scene = scenes[location.hash.slice(1)];
 if (Scene) createRoot(document.getElementById('root')!).render(<React.StrictMode><Scene /></React.StrictMode>);

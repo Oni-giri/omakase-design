@@ -27,7 +27,7 @@ export function Field({ id, label, hint, error, children }: { id: string; label:
 export function Input({ className, ...p }: React.ComponentProps<'input'>) {
   return <input className={cx('om-fld', className)} {...p} />;
 }
-// Style properties that size or place the select: they go on the wrapper, which is the select's box.
+// Style properties that size or place the select: they go on the wrapper, which is the select's box (and so does display: none).
 const WRAPPER_STYLE = new Set(['width', 'minWidth', 'maxWidth', 'flex', 'flexGrow', 'flexShrink', 'flexBasis', 'alignSelf', 'justifySelf', 'placeSelf',
   'gridColumn', 'gridColumnStart', 'gridColumnEnd', 'gridRow', 'gridRowStart', 'gridRowEnd', 'gridArea', 'order', 'verticalAlign', 'position', 'inset',
   'top', 'right', 'bottom', 'left', 'zIndex', 'margin', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'marginBlock', 'marginBlockStart',
@@ -38,14 +38,17 @@ export interface SelectProps extends React.ComponentProps<'select'> {
 }
 /**
  * A select with Omakase's own arrow, 12px from the edge and clear of the text (browsers ignore padding for their own arrow).
- * Sizing and placement in `style` (width, flex, grid, margin, position…) apply to the wrapper, so the arrow follows the select.
+ * Sizing and placement in `style` (width, flex, grid, margin, position…) apply to the wrapper, so the arrow follows the select;
+ * `hidden` and `display: 'none'` hide the wrapper with the arrow. Classes in `className` style the select itself: put sizing
+ * and layout classes (Tailwind `w-40`, `flex-1`, `col-span-2`) in `wrapperClassName`, or they size the select inside a
+ * full-width wrapper and the arrow stays at the wrapper's edge.
  */
 export function Select({ className, style, wrapperClassName, ...p }: SelectProps) {
   if (p.multiple || (p.size != null && p.size > 1)) return <select className={cx('om-fld', className, wrapperClassName)} style={style} {...p} />;
   const outer: React.CSSProperties = {}, inner: React.CSSProperties = {};
-  for (const [k, v] of Object.entries(style ?? {})) (WRAPPER_STYLE.has(k) ? outer : inner)[k as 'width'] = v;
+  for (const [k, v] of Object.entries(style ?? {})) (WRAPPER_STYLE.has(k) || (k === 'display' && v === 'none') ? outer : inner)[k as 'width'] = v;
   return (
-    <span className={cx('om-select', wrapperClassName)} style={outer}>
+    <span className={cx('om-select', wrapperClassName)} style={outer} hidden={p.hidden}>
       <select className={cx('om-fld', className)} style={inner} {...p} />
       <IconChevronDown size={14} />
     </span>

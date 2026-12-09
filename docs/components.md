@@ -141,8 +141,8 @@ Inputs, selects and textareas share one look: 1px `line-strong` border, 8px radi
 - Labels sit above the field in 13px medium, hints below in 12.5px `ink-subtle`.
 - Group related fields in a two- or three-column grid inside modals.
 - `Field` links its hint or error to the control (`aria-describedby`, `aria-invalid` on error) when the control is its only child.
-- Selects draw their own chevron 12px from the right edge, with room before it for the text (browsers pin their own arrow to the border and ignore padding). React's `Select` does it for you; in HTML wrap the select in `om-select` and add the `chevron-down` icon. Not for `multiple` selects.
-- The `om-select` wrapper is the select's box: full width by default, like other fields. Size and place the wrapper, not the select (in HTML, put `width`, `min-width`, `flex` or `grid-column` on the wrapper). React's `Select` moves those properties from `style` to the wrapper for you; use `wrapperClassName` for sizing classes.
+- Selects draw their own chevron 12px from the end edge (the right, or the left in right-to-left text), with room before it for the text (browsers pin their own arrow to the border and ignore padding). React's `Select` does it for you; in HTML wrap the select in `om-select` and add the `chevron-down` icon. Not for `multiple` selects.
+- The `om-select` wrapper is the select's box: full width by default, like other fields. Size and place the wrapper, not the select (in HTML, put `width`, `min-width`, `flex` or `grid-column` on the wrapper). React's `Select` moves those properties from `style` to the wrapper for you. **Sizing and layout classes** (Tailwind `w-40`, `flex-1`, `col-span-2`) go in `wrapperClassName`: in `className` they size the select inside a full-width wrapper, and the arrow stays at the wrapper's edge. `hidden` or `display: 'none'` hide the wrapper and the arrow; in HTML, `hidden` on the select or the wrapper does.
 - `Input`, `Select`, `Textarea` and `Button` take `ref` as a plain prop (React 19).
 
 ```tsx
