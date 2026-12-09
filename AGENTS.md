@@ -101,7 +101,7 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 
 - Text contrast is already ≥ 4.5:1 for every text token on white and on the canvas. Do not put text on bloom colours.
 - Every glyph or bar that stands alone needs a text label or `aria-label`; the components do this when you pass a label.
-- Keep the focus ring (`:focus-visible` uses `--accent`). Status tabs are links with `aria-current` or toggle buttons with `aria-pressed` (no tab roles: they filter a list, there is no tab panel), switches `role="switch"`, dialogs `aria-modal`.
+- Keep the focus ring (`:focus-visible` uses `--accent`). Status tabs are links or buttons, the selected one with `aria-current` (no tab roles: they filter a list, there is no tab panel), switches `role="switch"`, dialogs `aria-modal`.
 - Pop-ups keep focus inside, close with Esc and return focus to what opened them: use `Modal` and `CommandPalette`, which do this, rather than a hand-made overlay.
 - Respect `prefers-reduced-motion` (spinners slow down, skeletons stop).
 

@@ -136,7 +136,7 @@ test('link tabs keep modifier clicks for the browser (the link component decides
   assert.equal(prevented, false, 'Omakase does not cancel a Cmd-click on a plain <a>');
 });
 
-test('StatusTabs buttons: a group of toggle buttons with a custom icon, all in the Tab order, no arrow-key capture', () => {
+test('StatusTabs buttons: a labelled group, the selected one aria-current (one choice, not toggles), a custom icon, all in the Tab order, no arrow-key capture', () => {
   const changes: string[] = [];
   function Tabs() {
     const [v, setV] = React.useState<'all' | 'you' | 'failed'>('all');
@@ -154,7 +154,8 @@ test('StatusTabs buttons: a group of toggle buttons with a custom icon, all in t
   assert.ok(tabs[1]!.querySelector('[data-icon="needs-you"]'), 'custom icon shown');
   same(tabs[1]!.querySelector('.om-st'), null);
   assert.ok(tabs[2]!.querySelector('.om-st-ret'), 'status glyph still works');
-  assert.deepEqual(tabs.map((t) => t.getAttribute('aria-pressed')), ['true', 'false', 'false']);
+  assert.deepEqual(tabs.map((t) => t.getAttribute('aria-current')), ['true', null, null]);
+  same(strip.querySelector('[aria-pressed]'), null, 'not toggle buttons: pressing the selected one does not unselect it');
   assert.deepEqual(tabs.map((t) => t.tabIndex), [0, 0, 0], 'every button is in the Tab order');
   act(() => tabs[0]!.focus());
   const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
@@ -163,7 +164,7 @@ test('StatusTabs buttons: a group of toggle buttons with a custom icon, all in t
   same(document.activeElement, tabs[0]);
   click(tabs[2]!);
   assert.deepEqual(changes, ['failed']);
-  assert.deepEqual(tabs.map((t) => t.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+  assert.deepEqual(tabs.map((t) => t.getAttribute('aria-current')), [null, null, 'true']);
 });
 
 test('StatusTabs with only some hrefs renders each item as what it is', () => {
@@ -174,7 +175,7 @@ test('StatusTabs with only some hrefs renders each item as what it is', () => {
   assert.equal(link.getAttribute('href'), '/runs');
   assert.equal(link.getAttribute('aria-current'), 'page');
   const button = $<HTMLButtonElement>('button.om-stab', strip);
-  assert.equal(button.getAttribute('aria-pressed'), 'false');
+  assert.equal(button.getAttribute('aria-current'), null);
   click(button);
   assert.deepEqual(changes, ['more']);
 });
