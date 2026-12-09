@@ -3,9 +3,10 @@
   "version": "0.2.1",
   "description": "Omakase: an opinionated, light and quiet design system for web apps. Tokens, CSS, React components and agent instructions.",
   "type": "module",
-  "files": ["css", "tokens", "react", "icons", "logos", "AGENTS.md", "CHANGELOG.md", "docs"],
+  "files": ["css", "fonts", "tokens", "react", "icons", "logos", "AGENTS.md", "CHANGELOG.md", "docs"],
   "exports": {
     "./css": "./css/omakase.css",
+    "./fonts/*": "./fonts/*",
     "./tokens.css": "./tokens/tokens.css",
     "./tokens.json": "./tokens/tokens.json",
     "./tailwind": "./tokens/tailwind.preset.cjs",

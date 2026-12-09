@@ -25,7 +25,7 @@ NEW="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$TMP/omakase/package.json" |
 
 rm -rf "$TARGET"
 mkdir -p "$TARGET"
-cp -R "$TMP/omakase/css" "$TMP/omakase/tokens" "$TMP/omakase/icons" "$TMP/omakase/docs" "$TMP/omakase/examples" "$TARGET/"
+cp -R "$TMP/omakase/css" "$TMP/omakase/fonts" "$TMP/omakase/tokens" "$TMP/omakase/icons" "$TMP/omakase/docs" "$TMP/omakase/examples" "$TARGET/"
 cp "$TMP/omakase/AGENTS.md" "$TMP/omakase/CHANGELOG.md" "$TARGET/"
 mkdir -p "$TARGET/scripts" && cp "$TMP/omakase/scripts/check.mjs" "$TARGET/scripts/check.mjs"
 

@@ -43,8 +43,8 @@ const tokensCss = banner + lines.join('\n') + '\n';
 write('tokens/tokens.css', tokensCss);
 
 // 2. omakase.css: fonts + tokens + components, the one file an app includes
-const fonts = '@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");\n';
-write('css/omakase.css', fonts + tokensCss + '\n' + read('css/components.css'));
+// The fonts come first: self-hosted @font-face rules whose URLs (../fonts/) are relative to css/omakase.css.
+write('css/omakase.css', banner + read('css/fonts.css') + '\n' + tokensCss.slice(banner.length) + '\n' + read('css/components.css'));
 
 // 3. Tailwind v3 preset (CommonJS)
 const colors = Object.fromEntries(t.color.tokens.map((c) => [c.name, `var(--${c.name})`]));
