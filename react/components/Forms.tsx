@@ -27,15 +27,34 @@ export function Field({ id, label, hint, error, children }: { id: string; label:
 export function Input({ className, ...p }: React.ComponentProps<'input'>) {
   return <input className={cx('om-fld', className)} {...p} />;
 }
-/** A select with Omakase's own arrow, 12px from the edge and clear of the text (browsers ignore padding for their own arrow). */
-export function Select({ className, ...p }: React.ComponentProps<'select'>) {
-  const select = <select className={cx('om-fld', className)} {...p} />;
-  if (p.multiple || (p.size != null && p.size > 1)) return select;
-  return <div className="om-select">{select}<IconChevronDown size={14} /></div>;
+// Style properties that size or place the select: they go on the wrapper, which is the select's box.
+const WRAPPER_STYLE = new Set(['width', 'minWidth', 'maxWidth', 'flex', 'flexGrow', 'flexShrink', 'flexBasis', 'alignSelf', 'justifySelf', 'placeSelf',
+  'gridColumn', 'gridColumnStart', 'gridColumnEnd', 'gridRow', 'gridRowStart', 'gridRowEnd', 'gridArea', 'order', 'verticalAlign', 'position', 'inset',
+  'top', 'right', 'bottom', 'left', 'zIndex', 'margin', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'marginBlock', 'marginBlockStart',
+  'marginBlockEnd', 'marginInline', 'marginInlineStart', 'marginInlineEnd']);
+export interface SelectProps extends React.ComponentProps<'select'> {
+  /** Classes for the wrapper, the select's box: use it for sizing or layout classes (Tailwind `w-40`, …). `className` styles the select itself. */
+  wrapperClassName?: string;
+}
+/**
+ * A select with Omakase's own arrow, 12px from the edge and clear of the text (browsers ignore padding for their own arrow).
+ * Sizing and placement in `style` (width, flex, grid, margin, position…) apply to the wrapper, so the arrow follows the select.
+ */
+export function Select({ className, style, wrapperClassName, ...p }: SelectProps) {
+  if (p.multiple || (p.size != null && p.size > 1)) return <select className={cx('om-fld', className, wrapperClassName)} style={style} {...p} />;
+  const outer: React.CSSProperties = {}, inner: React.CSSProperties = {};
+  for (const [k, v] of Object.entries(style ?? {})) (WRAPPER_STYLE.has(k) ? outer : inner)[k as 'width'] = v;
+  return (
+    <span className={cx('om-select', wrapperClassName)} style={outer}>
+      <select className={cx('om-fld', className)} style={inner} {...p} />
+      <IconChevronDown size={14} />
+    </span>
+  );
 }
 export function Textarea({ className, style, ...p }: React.ComponentProps<'textarea'>) {
   return <textarea className={cx('om-fld', className)} style={{ resize: 'vertical', ...style }} {...p} />;
 }
+Input.displayName = 'Input'; Select.displayName = 'Select'; Textarea.displayName = 'Textarea';
 
 export function Checkbox(props: Omit<React.ComponentProps<'input'>, 'type'>) {
   return <input type="checkbox" className="om-chk" {...props} />;

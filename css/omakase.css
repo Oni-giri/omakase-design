@@ -352,10 +352,12 @@
 .om-fld{font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:9px 11px;background:var(--surface);width:100%;box-sizing:border-box}
 .om-fld:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
 /* Select: browsers pin a bordered select's own arrow to its edge and ignore padding, so hide it and draw ours 12px from the edge.
-   <div class="om-select"><select class="om-fld">…</select><svg class="om-ic" …chevron-down…></svg></div> */
-.om-select{position:relative;max-width:100%}
-.om-select>select.om-fld{display:block;max-width:100%;appearance:none;-webkit-appearance:none;padding-right:36px;text-overflow:ellipsis}
-.om-select>.om-ic{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink-subtle);pointer-events:none}
+   The wrapper is the select's box (full width by default, like om-fld): size and place the wrapper, not the select.
+   <span class="om-select"><select class="om-fld">…</select><svg class="om-ic" …chevron-down…></svg></span> */
+.om-select{display:inline-grid;width:100%;max-width:100%}
+.om-select>select.om-fld,.om-select>.om-ic{grid-area:1/1}
+.om-select>select.om-fld{width:100%;min-width:0;appearance:none;-webkit-appearance:none;padding-right:36px;text-overflow:ellipsis}
+.om-select>.om-ic{justify-self:end;align-self:center;margin-right:12px;color:var(--ink-subtle);pointer-events:none}
 .om-label{font-size:13px;font-weight:500}
 .om-hint{font-size:12.5px;color:var(--ink-subtle)}
 .om-cond{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);font-size:12.5px;min-height:30px;overflow:hidden}
