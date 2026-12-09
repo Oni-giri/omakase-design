@@ -12,49 +12,39 @@ export interface TabItem<K extends string> {
   status?: Status;
   /** Any other icon before the label (for example an Icon… component); used instead of the status glyph. */
   icon?: React.ReactNode;
-  /** Makes the tab a real link (Cmd/Ctrl-click and middle-click open a new tab). Give every item an href, or none. */
+  /** Makes the tab a real link (Cmd/Ctrl-click and middle-click open a new tab). Usually every item has one, or none. */
   href?: string;
 }
 export interface StatusTabsProps<K extends string> {
   items: TabItem<K>[];
   /** The selected tab. With links, derive it from the URL. */
   value: K;
-  /** Called when a tab button is chosen. Not used when the tabs are links. */
+  /** Called when a tab without an href is chosen. */
   onChange?: (k: K) => void;
   label?: string;
-  /** Link component when the items have an href. Defaults to the one from OmakaseLinkProvider, else `<a>`. */
+  /** Link component for items with an href. Defaults to the one from OmakaseLinkProvider, else `<a>`. */
   linkComponent?: LinkComponent;
 }
 /**
  * The white filter strip on top of a list. Selected tab: bold with an ultramarine underline.
- * Items with an `href` render as links in a `nav` (the selected one has aria-current); without, as tab buttons that call onChange
- * (arrow keys, Home and End move between them).
+ * An item with an `href` is a link (the selected one has aria-current="page"); one without is a toggle button (aria-pressed)
+ * that calls onChange. The strip is a `nav` when it holds links, else a labelled group. It filters the list below, so it
+ * does not use the tab roles, which need a tab panel.
  */
 export function StatusTabs<K extends string>({ items, value, onChange, label = 'Filter by status', linkComponent }: StatusTabsProps<K>) {
   const L = useLinkComponent(linkComponent);
-  const buttons = React.useRef<Array<HTMLButtonElement | null>>([]);
-  const inner = (it: TabItem<K>) => <>{it.icon ?? (it.status && <StatusGlyph status={it.status} />)}{it.label}{it.count != null && <span className="om-stab-n">{it.count}</span>}</>;
-  if (items.length > 0 && items.every((it) => it.href != null)) {
-    return (
-      <nav className="om-tabs" aria-label={label}>
-        {items.map((it) => (
-          <L key={it.key} href={it.href as string} className={cx('om-stab', it.key === value && 'om-stab-on')} aria-current={it.key === value ? 'page' : undefined}>{inner(it)}</L>
-        ))}
-      </nav>
-    );
-  }
-  const selected = items.some((it) => it.key === value) ? value : items[0]?.key;
-  return (
-    <div className="om-tabs" role="tablist" aria-label={label}>
-      {items.map((it, i) => (
-        <button key={it.key} ref={(el) => { buttons.current[i] = el; }} type="button" role="tab" aria-selected={it.key === value} tabIndex={it.key === selected ? 0 : -1}
-          className={cx('om-stab', it.key === value && 'om-stab-on')} onClick={() => onChange?.(it.key)}
-          onKeyDown={(e) => { const j = arrowTarget(e, i, items.length); if (j != null) buttons.current[j]?.focus(); }}>
-          {inner(it)}
-        </button>
-      ))}
-    </div>
-  );
+  const links = items.some((it) => it.href != null);
+  const strip = items.map((it) => {
+    const on = it.key === value;
+    const className = cx('om-stab', on && 'om-stab-on');
+    const inner = <>{it.icon ?? (it.status && <StatusGlyph status={it.status} />)}{it.label}{it.count != null && <span className="om-stab-n">{it.count}</span>}</>;
+    return it.href != null
+      ? <L key={it.key} href={it.href} className={className} aria-current={on ? 'page' : undefined}>{inner}</L>
+      : <button key={it.key} type="button" aria-pressed={on} className={className} onClick={() => onChange?.(it.key)}>{inner}</button>;
+  });
+  return links
+    ? <nav className="om-tabs" aria-label={label}>{strip}</nav>
+    : <div className="om-tabs" role="group" aria-label={label}>{strip}</div>;
 }
 
 /** Index to move to for an arrow, Home or End key in a row of `n` items, or null for other keys. Prevents the default scroll. */
