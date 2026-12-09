@@ -9,15 +9,18 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 ### Added
 - **Self-hosted fonts**: Inter and JetBrains Mono ship in `fonts/` as variable WOFF2 files (latin and latin-ext, `font-display: swap`) with their OFL licences. `css/omakase.css` loads them from `../fonts/` instead of importing Google Fonts, so no page contacts a font service. Same font versions as before (Inter 4.001, JetBrains Mono 2.211); 184.5 KiB in all, an English page loads 86.6 KiB. Source and hashes: `fonts/README.md`.
 - **Link component** for React: `OmakaseLinkProvider` and a `linkComponent` prop on `NavItem`, `Breadcrumb` and `StatusTabs`, so a router handles clicks without a page reload. Omakase still depends on no router. Also `useLinkComponent`, and the types `LinkProps` and `LinkComponent`.
-- `StatusTabs`: items with `href` become real links in a `nav` (with `aria-current`); each item can take an `icon` instead of a status glyph.
-- `Modal` and `CommandPalette`: focus moves in on open, Tab stays inside, Esc closes only the topmost one, the page behind does not scroll, and focus returns to the element that opened it. `Modal` takes `initialFocus`.
-- `IconChevronDown` (`icons/chevron-down.svg`) and the `om-select` wrapper.
+- `StatusTabs`: an item with `href` is a real link (with `aria-current`); each item can take an `icon` instead of a status glyph.
+- `Modal` and `CommandPalette`: focus moves in on open, Tab stays inside (radio groups count as one stop), Esc closes only the topmost one (nested dialogs close inner first), the page behind does not scroll and is `inert`, and focus returns to the element that opened it. If that element is gone, focus goes back along the chain (a Modal started from the command palette returns to what opened the palette), then to the nearest remaining control; never to the page body. `Modal` takes `initialFocus`.
+- `IconChevronDown` (`icons/chevron-down.svg`), the `om-select` wrapper and `Select`'s `wrapperClassName`.
 - Repo checks (dev-only, nothing for apps): `npm run verify` runs `build.mjs --check`, the style check, a type check and tests with React 19.
 
 ### Changed
 - **React 19 is required** (peer dependency `react >= 19`): `Input`, `Select`, `Textarea`, `Button` and `BulkAction` take `ref` as a plain prop instead of `forwardRef`.
-- Selects draw their own chevron 12px from the right edge, with the text ending before it, instead of the browser arrow pinned to the border (the fix Act-CI made in its #10).
-- Tab buttons in `StatusTabs` and options in `Segmented` move with the arrow keys; only the selected one is in the Tab order.
+- Selects draw their own chevron 12px from the right edge, with the text ending before it, instead of the browser arrow pinned to the border (the fix Act-CI made in its #10). The select sits in an `om-select` wrapper (an inline-grid `span`, full width by default) that is its box: **size and place the wrapper, not the select**. React's `Select` moves sizing and placement from `style` (width, min and max width, flex, grid placement, margin, position) to the wrapper itself; `className` still styles the select.
+- `StatusTabs` without `href`s are toggle buttons (`aria-pressed`) in a labelled group instead of `role="tab"` buttons in a tablist: the strip filters a list and has no tab panel. Every button is in the Tab order and arrow keys are left to the page. A strip can mix links and buttons.
+- `Segmented` is a radio group: only the selected option is in the Tab order, and the arrow keys **change the selection** (calling `onChange`), as radio buttons do.
+- Esc for `Modal` is now heard on `document` instead of `window`, and is ignored when another handler already called `preventDefault()` (so a field inside can use Esc itself).
+- `Input`, `Select` and `Textarea` keep their `displayName`.
 - Accessibility: `Field` links its hint or error to the control; `Switch` is described by its description; `CommandPalette` is a combobox with an active option; the unread dot is announced; `Modal` is labelled by its title.
 - A scrim click closes a modal only when the press starts on the scrim (dragging a text selection out no longer closes it). Tall modals scroll inside the overlay.
 - `Breadcrumb` items without `href` render as text instead of an `<a>` without a link.
@@ -27,8 +30,10 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 2. Remove any Google Fonts `<link>` or `@import` for Inter or JetBrains Mono, and any Content-Security-Policy exception for `fonts.googleapis.com` or `fonts.gstatic.com`.
 3. React apps must use React 19. A React 18 app stays on 0.2.1 until it upgrades React.
 4. React apps with a router: wrap the app in `<OmakaseLinkProvider component={RouterLink}>`, with an adapter defined outside any component (AGENTS.md section 1). Then use `href`s on `NavItem`, `Breadcrumb` and, when the filter is in the URL, `StatusTabs` items.
-5. HTML pages: wrap each single select in `<div class="om-select">` and add the chevron icon after it (docs/components.md, Field).
-6. Remove app code that did a dialog's job around `Modal` (its own Esc listener, scroll lock or focus restore), so it does not run twice.
+5. HTML pages: wrap each single select in `<span class="om-select">` and add the chevron icon after it (docs/components.md, Field). Move any `width`, `min-width`, `flex` or `grid-column` from the select to the wrapper. React apps: nothing to do for `style`; move sizing classes from `className` to `wrapperClassName`.
+6. HTML status strips that filter a list: replace `role="tablist"` with `role="group" aria-label="…"`, and `role="tab" aria-selected` with `aria-pressed` (see `examples/app.html`).
+7. If the app handles Esc itself for something shown over a `Modal`, do it on that element or on `document` in the capture phase, and call `preventDefault()` there: Omakase's listener runs on `document` and skips handled events. A listener on `window` runs too late.
+8. Remove app code that did a dialog's job around `Modal` (its own Esc listener, scroll lock or focus restore), so it does not run twice. Content portalled outside a dialog (a date picker in `document.body`, for example) is inert while the dialog is open: render pop-ups inside the dialog.
 
 ## [0.2.1] — 2026-11-27
 
