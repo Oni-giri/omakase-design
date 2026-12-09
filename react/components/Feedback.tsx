@@ -1,24 +1,37 @@
 import * as React from 'react';
 import { cx } from '../cx';
 import { StatusGlyph } from './Status';
+import { useDialog, useScrimClose } from './useDialog';
 
-/** Centered dialog over a scrim. Never a side sheet. Esc and scrim click close it. */
-export function Modal({ open, title, onClose, footer, children, width = 560 }: { open: boolean; title: string; onClose: () => void; footer?: React.ReactNode; children: React.ReactNode; width?: number }) {
-  React.useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [open, onClose]);
+export interface ModalProps {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  footer?: React.ReactNode;
+  children: React.ReactNode;
+  width?: number;
+  /** Element to focus on open. Default: an element with `data-autofocus`, else the first field or button in the body, else the dialog itself. */
+  initialFocus?: React.RefObject<HTMLElement | null>;
+}
+/**
+ * Centered dialog over a scrim. Never a side sheet. Esc and scrim click close it.
+ * While open, focus stays inside and the page behind does not scroll; on close, focus returns to the element that opened it.
+ */
+export function Modal({ open, title, onClose, footer, children, width = 560, initialFocus }: ModalProps) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const body = React.useRef<HTMLDivElement>(null);
+  const titleId = React.useId();
+  useDialog(open, onClose, ref, { initialFocus, body });
+  const scrim = useScrimClose(onClose);
   if (!open) return null;
   return (
-    <div className="om-overlay" onClick={onClose}>
-      <div className="om-modal" role="dialog" aria-modal="true" aria-label={title} style={{ maxWidth: width }} onClick={(e) => e.stopPropagation()}>
+    <div className="om-overlay" {...scrim}>
+      <div ref={ref} className="om-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} style={{ maxWidth: width }}>
         <div className="om-modal-h">
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>{title}</h2>
+          <h2 id={titleId} style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} style={{ marginLeft: 'auto', border: 0, background: 'transparent', width: 36, height: 36, borderRadius: 8, cursor: 'pointer', color: 'var(--ink-muted)', fontSize: 18 }}>×</button>
         </div>
-        <div className="om-modal-b">{children}</div>
+        <div ref={body} className="om-modal-b">{children}</div>
         {footer && <div className="om-modal-f">{footer}</div>}
       </div>
     </div>
@@ -50,7 +63,7 @@ export function BulkBar({ count, onClear, children }: { count: number; onClear: 
     </div>
   );
 }
-export function BulkAction(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function BulkAction(props: React.ComponentProps<'button'>) {
   return <button type="button" className="om-bulk-b" {...props} />;
 }
 
@@ -103,7 +116,7 @@ export function ActivityItem({ glyph, children, reference, time, unread }: { gly
       {glyph}<span style={{ flex: 1, minWidth: 0 }}>{children}</span>
       {reference && <span className="om-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{reference}</span>}
       <span style={{ fontSize: 12, color: 'var(--ink-subtle)', minWidth: 64, textAlign: 'right' }}>{time}</span>
-      {unread ? <span className="om-unread" aria-label="Unread" /> : <span style={{ width: 7 }} />}
+      {unread ? <span className="om-unread" role="img" aria-label="Unread" /> : <span style={{ width: 7 }} />}
     </li>
   );
 }
