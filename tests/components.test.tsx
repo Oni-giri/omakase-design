@@ -206,7 +206,7 @@ function ModalHarness({ autoFocusName = false, onCloseSpy }: { autoFocusName?: b
   );
 }
 
-test('Modal: focus moves in, Tab stays inside, Esc closes, focus returns, and the page does not scroll', () => {
+test('Modal: focus moves in, the page is inert, Esc closes, focus returns, and the page does not scroll', () => {
   let closes = 0;
   render(<ModalHarness onCloseSpy={() => { closes++; }} />);
   const opener = $<HTMLButtonElement>('#opener');
@@ -217,16 +217,9 @@ test('Modal: focus moves in, Tab stays inside, Esc closes, focus returns, and th
   assert.equal(document.getElementById(dialog.getAttribute('aria-labelledby')!)!.textContent, 'Trigger a run');
   same(document.activeElement, $('#repo'), 'first field in the body gets focus');
   assert.equal(document.documentElement.style.overflow, 'hidden', 'background scroll locked');
-  const close = $<HTMLButtonElement>('button[aria-label="Close"]');
-  const start = $<HTMLButtonElement>('#start');
-  act(() => start.focus());
-  key(start, 'Tab');
-  same(document.activeElement, close, 'Tab on the last element wraps to the first');
-  key(close, 'Tab', { shiftKey: true });
-  same(document.activeElement, start, 'Shift-Tab on the first element wraps to the last');
-  act(() => opener.focus());
-  key(opener, 'Tab');
-  assert.ok(dialog.contains(document.activeElement), 'Tab from outside comes back inside');
+  const guards = [...$('.om-overlay').children].filter((el) => el.hasAttribute('data-om-focus-guard'));
+  assert.equal(guards.length, 2, 'a Tab guard at each end of the overlay (Tab itself is tested in tests/browser)');
+  assert.equal(opener.closest('[inert]') !== null, true, 'the page behind is inert');
   key(document.activeElement!, 'Escape');
   assert.equal(closes, 1);
   same(document.querySelector('[role="dialog"]'), null);
@@ -336,47 +329,23 @@ test('When the opener is gone, focus goes to the nearest remaining control inste
   same(document.activeElement, $('#row-a'));
 });
 
-test('Tab never leaves the modal through a radio group or a positive tabindex, and the page behind is inert', () => {
-  function Radios() {
+test('The page behind a modal is inert, the modal is not, and inert goes when it closes', () => {
+  function Page() {
     const [o, setO] = React.useState(false);
     return <div>
       <button id="openR" onClick={() => setO(true)}>r</button><button id="after">after</button>
-      <O.Modal open={o} title="Radios" onClose={() => setO(false)}><input id="first" />
-        <label><input type="radio" name="x" id="r1" />1</label><label><input type="radio" name="x" id="r2" />2</label><label><input type="radio" name="x" id="r3" defaultChecked />3</label>
-        <input id="last" />
-      </O.Modal>
+      <O.Modal open={o} title="Inert" onClose={() => setO(false)}><input id="first" /></O.Modal>
     </div>;
   }
-  render(<Radios />);
+  render(<Page />);
   click($('#openR'));
   const dialog = $('[role="dialog"]');
-  const outside = $('#openR');
-  assert.ok(outside.closest('[inert]') || outside.parentElement!.querySelector(':scope > [inert]') || [...outside.parentElement!.children].some((c) => c !== dialog.closest('.om-overlay') && c.hasAttribute('inert')), 'siblings outside the overlay are inert');
+  assert.equal($('#openR').hasAttribute('inert'), true);
   assert.equal($('#after').hasAttribute('inert'), true);
-  assert.equal(dialog.closest('[inert]'), null, 'the dialog itself is not inert');
-  const seen: string[] = [];
-  act(() => $('#first').focus());
-  for (let i = 0; i < 6; i++) { key(document.activeElement!, 'Tab'); seen.push((document.activeElement as HTMLElement).id || (document.activeElement as HTMLElement).getAttribute('aria-label') || '?'); }
-  assert.deepEqual(seen, ['r3', 'last', 'Close', 'first', 'r3', 'last'], 'the radio group is one stop: its checked radio');
-  act(() => $('#r1').focus());
-  key($('#r1'), 'Tab');
-  same(document.activeElement, $('#last'), 'Tab from any radio of the group goes past the group');
-  key($('#last'), 'Tab', { shiftKey: true });
-  same(document.activeElement, $('#r3'));
-  key(document.activeElement!, 'Escape');
+  same(dialog.closest('[inert]'), null, 'the dialog itself is not inert');
+  key($('#first'), 'Escape');
   assert.equal($('#after').hasAttribute('inert'), false, 'inert removed on close');
-});
-
-test('Positive tabindex inside a modal comes first, like the browser', () => {
-  render(<O.Modal open title="Order" onClose={() => {}}><input id="z" /><input id="p" tabIndex={1} /></O.Modal>);
-  const close = $<HTMLButtonElement>('button[aria-label="Close"]');
-  act(() => $('#p').focus());
-  key($('#p'), 'Tab');
-  same(document.activeElement, close);
-  key(close, 'Tab');
-  same(document.activeElement, $('#z'));
-  key($('#z'), 'Tab');
-  same(document.activeElement, $('#p'), 'wraps to the positive tabindex');
+  assert.equal($('#openR').hasAttribute('inert'), false);
 });
 
 test('Scroll lock pads for the scrollbar, except with scrollbar-gutter: stable', () => {
