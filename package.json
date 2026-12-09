@@ -1,6 +1,6 @@
 {
   "name": "omakase-design",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Omakase: an opinionated, light and quiet design system for web apps. Tokens, CSS, React components and agent instructions.",
   "type": "module",
   "files": ["css", "fonts", "tokens", "react", "icons", "logos", "AGENTS.md", "CHANGELOG.md", "docs"],
@@ -21,7 +21,7 @@
     "verify": "node scripts/verify.mjs"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=19"
   },
   "peerDependenciesMeta": {
     "react": { "optional": true }

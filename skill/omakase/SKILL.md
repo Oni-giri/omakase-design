@@ -11,7 +11,7 @@ This project's UI follows the Omakase design system. "The chef chooses": the des
 
 Look for an `omakase/` folder (usually `src/omakase/` or `./omakase/`) containing `AGENTS.md` and `VERSION`.
 
-- Missing: run `bash <this skill's folder>/install.sh` from the project root (pass a target folder as the first argument to choose where it goes). It clones the repo, copies the CSS, tokens, icons, docs, the style check and, if the project uses React, the React components, and records the commit in `VERSION`.
+- Missing: run `bash <this skill's folder>/install.sh` from the project root (pass a target folder as the first argument to choose where it goes). It clones the repo, copies the CSS, fonts, tokens, icons, docs, the style check and, if the project uses React, the React components, and records the commit in `VERSION`.
 - Present and the user asks to update the design system (or the UI to "the latest Omakase"): follow "Updating" below.
 - No network or git: tell the user, and ask them to run the script themselves or to add the folder by hand.
 
@@ -27,7 +27,7 @@ Look for an `omakase/` folder (usually `src/omakase/` or `./omakase/`) containin
 
 Follow section 1 of `omakase/AGENTS.md` for the stack the script reported:
 
-- React: import `omakase/css/omakase.css` once in the entry file and wrap the app in `<AppRoot>` from `omakase/react`.
+- React: import `omakase/css/omakase.css` once in the entry file and wrap the app in `<AppRoot>` from `omakase/react`. With a router, also wrap it in `<OmakaseLinkProvider component={…}>` (AGENTS.md section 1).
 - Plain HTML or another framework: link `omakase/css/omakase.css` and put `class="om-app om-canvas"` on `<body>`.
 - Tailwind v3: add `presets: [require('./<path>/omakase/tokens/tailwind.preset.cjs')]`. Tailwind v4: import `omakase/tokens/tailwind-v4.css` after `omakase/css/omakase.css`.
 
