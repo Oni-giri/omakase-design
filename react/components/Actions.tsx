@@ -4,7 +4,7 @@ import { cx } from '../cx';
 export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'danger';
 const variantClass: Record<ButtonVariant, string> = { primary: 'om-btn-p', secondary: 'om-btn-g', success: 'om-btn-ok', danger: 'om-btn-d' };
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ComponentProps<'button'> {
   /** primary: the one main action of a view. success: Accept/approve-final only. danger: red text on white, never a red fill. */
   variant?: ButtonVariant;
   size?: 'md' | 'sm';
@@ -33,7 +33,7 @@ export function HoldButton({ onConfirm, children, duration = 1200 }: HoldButtonP
   React.useEffect(() => stop, []);
   return (
     <button type="button" className="om-btn om-btn-d om-btn-sm om-hold"
-      onPointerDown={start} onPointerUp={stop} onPointerLeave={stop}
+      onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onBlur={stop}
       onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); start(); } }}
       onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') stop(); }}>
       <span className="om-hold-fill" style={{ width: `${p}%` }} />

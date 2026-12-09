@@ -38,7 +38,7 @@ export interface MarkProps {
   shape?: MarkShape;
   children: React.ReactNode;
 }
-/** A 16x5 bar plus plain text. Use it wherever you would reach for a tag, badge or pill. Max 8 label kinds per app. */
+/** A 16x5 bar plus plain text. Use it wherever you would reach for a tag, badge or pill. Max 8 label kinds per app. */ // omakase-ignore: names what it replaces
 export function Mark({ kind = 'all', color, shape, children }: MarkProps) {
   return <span className={cx('om-mark', markClass[kind], shape && shape !== 'solid' && `om-mk-${shape}`)} style={color ? ({ '--m': color } as React.CSSProperties) : undefined}>{children}</span>;
 }
@@ -65,8 +65,8 @@ export function CodeBlock({ code, prompt = '$', label = 'Copy' }: { code: string
 export function Sparkline({ values, width = 96, height = 24, label }: { values: number[]; width?: number; height?: number; label: string }) {
   if (values.length < 2) return null;
   const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
-  const pts = values.map((v, i) => [(i / (values.length - 1)) * width, height - 2 - ((v - min) / span) * (height - 4)]);
-  const last = pts[pts.length - 1];
+  const pts = values.map((v, i): [number, number] => [(i / (values.length - 1)) * width, height - 2 - ((v - min) / span) * (height - 4)]);
+  const last = pts[pts.length - 1] ?? [0, 0];
   return (
     <svg className="om-spark" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
       <polyline points={pts.map((p) => p.join(',')).join(' ')} />

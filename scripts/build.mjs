@@ -1,10 +1,16 @@
-// Rebuilds every generated file from tokens/tokens.json and css/components.css.
+// Rebuilds every generated file from tokens/tokens.json, css/fonts.css, css/components.css and icons/.
 // Run: node scripts/build.mjs   (no dependencies)
-import { readFileSync, writeFileSync } from 'node:fs';
+//      node scripts/build.mjs --check   only reports generated files that are out of date (exit code 1)
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url);
+const check = process.argv.includes('--check');
+const stale = [];
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
-const write = (p, s) => { writeFileSync(new URL(p, root), s); console.log('wrote', p); };
+const write = (p, s) => {
+  if (check) { if (!existsSync(new URL(p, root)) || read(p) !== s) stale.push(p); return; }
+  writeFileSync(new URL(p, root), s); console.log('wrote', p);
+};
 
 const t = JSON.parse(read('tokens/tokens.json'));
 const theme = t.color.themes[0].id;
@@ -76,6 +82,11 @@ for (const f of files) {
   const a = svgAttrs(svg);
   const inner = toJsx(svg).replace(/<svg[^>]*>/, '').replace('</svg>', '');
   const name = 'Icon' + f.replace('.svg', '').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
-  out += `export function ${name}({ size = 16, className }: IconProps) {\n  return <svg width={size} height={size} viewBox="${svg.match(/viewBox="([^"]+)"/)[1]}" fill="none" stroke="${a.stroke}" strokeWidth="${a.sw}" strokeLinecap="${a.lc}" strokeLinejoin="${a.lj}" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}>${inner}</svg>;\n}\n`;
+  out += `export function ${name}({ size = 16, className }: IconProps): React.JSX.Element {\n  return <svg width={size} height={size} viewBox="${svg.match(/viewBox="([^"]+)"/)[1]}" fill="none" stroke="${a.stroke}" strokeWidth="${a.sw}" strokeLinecap="${a.lc}" strokeLinejoin="${a.lj}" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}>${inner}</svg>;\n}\n`;
 }
 write('react/icons.tsx', out);
+
+if (check) {
+  if (stale.length) { console.log('Out of date (run node scripts/build.mjs):', stale.join(', ')); process.exitCode = 1; }
+  else console.log('Generated files are up to date.');
+}
