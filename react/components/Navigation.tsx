@@ -2,7 +2,7 @@ import * as React from 'react';
 import { cx } from '../cx';
 import { StatusGlyph, type Status } from './Status';
 import { useLinkComponent, type LinkComponent } from './Link';
-import { FocusGuard, useDialog, useScrimClose } from './useDialog';
+import { FocusGuard, stopClick, useDialog, useScrimClose } from './useDialog';
 
 export interface TabItem<K extends string> {
   key: K;
@@ -104,7 +104,7 @@ export function CommandPalette({ open, onClose, groups, placeholder = 'Type a co
   return (
     <div className="om-overlay om-overlay-top" {...scrim}>
       <FocusGuard dialog={ref} at="start" />
-      <div ref={ref} className="om-palette" role="dialog" aria-modal="true" aria-label="Command palette" tabIndex={-1} onKeyDown={onKey}>
+      <div ref={ref} className="om-palette" role="dialog" aria-modal="true" aria-label="Command palette" tabIndex={-1} onKeyDown={onKey} onClick={stopClick}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', borderBottom: '1px solid var(--line-soft)' }}>
           <input ref={input} className="om-palette-in" placeholder={placeholder} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Command"
             role="combobox" aria-expanded="true" aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={flat[i] ? optionId(i) : undefined} />

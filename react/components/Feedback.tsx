@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cx } from '../cx';
 import { StatusGlyph } from './Status';
-import { FocusGuard, useDialog, useScrimClose } from './useDialog';
+import { FocusGuard, stopClick, useDialog, useScrimClose } from './useDialog';
 
 export interface ModalProps {
   open: boolean;
@@ -27,7 +27,7 @@ export function Modal({ open, title, onClose, footer, children, width = 560, ini
   return (
     <div className="om-overlay" {...scrim}>
       <FocusGuard dialog={ref} at="start" />
-      <div ref={ref} className="om-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} style={{ maxWidth: width }}>
+      <div ref={ref} className="om-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} style={{ maxWidth: width }} onClick={stopClick}>
         <div className="om-modal-h">
           <h2 id={titleId} style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} style={{ marginLeft: 'auto', border: 0, background: 'transparent', width: 36, height: 36, borderRadius: 8, cursor: 'pointer', color: 'var(--ink-muted)', fontSize: 18 }}>×</button>

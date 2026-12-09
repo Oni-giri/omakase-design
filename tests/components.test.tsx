@@ -262,6 +262,17 @@ test('Modal: initialFocus, scrim clicks, and a dialog with nothing focusable in 
   same(document.activeElement, $('[role="dialog"]'), 'the dialog itself takes focus');
 });
 
+test('Clicks inside a modal or the palette stay inside, as in 0.2.1', () => {
+  let rowClicks = 0;
+  render(<div onClick={() => { rowClicks++; }}>
+    <O.Modal open title="In a row" onClose={() => {}}><button id="inside">inside</button></O.Modal>
+    <O.CommandPalette open onClose={() => {}} groups={[]} />
+  </div>);
+  click($('#inside'));
+  click($('input[role="combobox"]'));
+  assert.equal(rowClicks, 0, 'the click did not reach an element around the dialog');
+});
+
 test('Esc closes only the topmost dialog', () => {
   const closed: string[] = [];
   render(<>

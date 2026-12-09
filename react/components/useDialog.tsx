@@ -260,6 +260,9 @@ export function useDialog(open: boolean, onClose: () => void, ref: React.RefObje
   }, [open, opening, ref]);
 }
 
+/** Keeps clicks inside a dialog from reaching elements around it (a Modal rendered inside a clickable row, say). */
+export const stopClick = (e: React.MouseEvent) => e.stopPropagation();
+
 /** Overlay click handlers that close only when the press both starts and ends on the scrim, so a text selection dragged out of the dialog does not close it. */
 export function useScrimClose(onClose: () => void) {
   const downOnScrim = React.useRef(false);
