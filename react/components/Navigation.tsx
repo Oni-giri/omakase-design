@@ -27,9 +27,10 @@ export interface StatusTabsProps<K extends string> {
 }
 /**
  * The white filter strip on top of a list. Selected tab: bold with an ultramarine underline.
- * An item with an `href` is a link (the selected one has aria-current="page"); one without is a toggle button (aria-pressed)
- * that calls onChange. The strip is a `nav` when it holds links, else a labelled group. It filters the list below, so it
- * does not use the tab roles, which need a tab panel.
+ * An item with an `href` is a link (the selected one has aria-current="page"); one without is a button that calls onChange
+ * (the selected one has aria-current="true": one choice of several, not a toggle that a second press would undo).
+ * The strip is a `nav` when it holds links, else a labelled group. It filters the list below, so it does not use the tab
+ * roles, which need a tab panel, nor radio roles, which would take the arrow keys and all but one button out of the Tab order.
  */
 export function StatusTabs<K extends string>({ items, value, onChange, label = 'Filter by status', linkComponent }: StatusTabsProps<K>) {
   const L = useLinkComponent(linkComponent);
@@ -40,7 +41,7 @@ export function StatusTabs<K extends string>({ items, value, onChange, label = '
     const inner = <>{it.icon ?? (it.status && <StatusGlyph status={it.status} />)}{it.label}{it.count != null && <span className="om-stab-n">{it.count}</span>}</>;
     return it.href != null
       ? <L key={it.key} href={it.href} className={className} aria-current={on ? 'page' : undefined}>{inner}</L>
-      : <button key={it.key} type="button" aria-pressed={on} className={className} onClick={() => onChange?.(it.key)}>{inner}</button>;
+      : <button key={it.key} type="button" aria-current={on ? 'true' : undefined} className={className} onClick={() => onChange?.(it.key)}>{inner}</button>;
   });
   return links
     ? <nav className="om-tabs" aria-label={label}>{strip}</nav>
