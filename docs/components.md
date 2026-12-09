@@ -262,7 +262,7 @@ Centered dialog, 560px wide, 16px radius, over a 38% dark scrim. Never a side sh
 
 - `om-modal` with `om-modal-h`, `om-modal-b`, `om-modal-f` (Cancel then the primary action, right-aligned).
 - The command palette is the same shape, 620px wide, anchored at 12% from the top.
-- While open (React `Modal` and `CommandPalette`): focus moves in (the `initialFocus` ref, an element with `data-autofocus`, else the first field or button in the body, else the dialog), Tab and Shift-Tab stay inside, Esc closes the topmost one, the page behind does not scroll, and on close focus returns to the element that opened it. A scrim click closes it only when the press starts on the scrim. There is no animation, so nothing changes with reduced motion. In plain HTML, add this behaviour yourself.
+- While open (React `Modal` and `CommandPalette`): focus moves in (the `initialFocus` ref, an element with `data-autofocus`, else the first field or button in the body, else the dialog), Tab and Shift-Tab stay inside (a radio group is one stop), Esc closes the topmost one (nested dialogs close inner first), the page behind does not scroll and is `inert` (render pop-ups such as date pickers inside the dialog, not in `document.body`), and on close focus returns to the element that opened it, or along the chain of dialogs when it is gone, never to the page body. A scrim click closes it only when the press starts on the scrim. There is no animation, so nothing changes with reduced motion. In plain HTML, add this behaviour yourself.
 
 ```tsx
 <Modal open={o} title="New issue" onClose={close} footer={<><Button>Cancel</Button><Button variant="primary">Create issue</Button></>}>…</Modal>
