@@ -446,6 +446,27 @@ test('Select draws its own arrow; refs are plain props', () => {
   assert.ok(button.current instanceof HTMLButtonElement);
 });
 
+test('Select: sizing and placement styles go to the wrapper, so the arrow follows the select', () => {
+  render(<>
+    <O.Select id="s1" style={{ width: 160, gridColumn: 'span 2', marginLeft: 8, flex: '0 0 auto', fontSize: 13, padding: '5px 10px' }} className="sel" wrapperClassName="w-40"><option>a</option></O.Select>
+    <O.Select id="s2"><option>b</option></O.Select>
+  </>);
+  const s1 = $<HTMLSelectElement>('#s1'), wrap = s1.parentElement!;
+  assert.equal(wrap.tagName, 'SPAN', 'phrasing element: valid inside a label or a sentence');
+  assert.ok(wrap.classList.contains('om-select') && wrap.classList.contains('w-40'));
+  assert.equal(wrap.style.width, '160px');
+  assert.equal(wrap.style.gridColumn, 'span 2');
+  assert.equal(wrap.style.marginLeft, '8px');
+  assert.equal(wrap.style.flex, '0 0 auto');
+  assert.equal(s1.style.width, '', 'the select fills its wrapper');
+  assert.equal(s1.style.fontSize, '13px', 'appearance stays on the select');
+  assert.equal(s1.style.padding, '5px 10px');
+  assert.ok(s1.classList.contains('sel') && !s1.classList.contains('w-40'));
+  assert.equal($('#s2').parentElement!.getAttribute('style'), null);
+  assert.equal(O.Select.displayName, 'Select');
+  assert.equal(O.Input.displayName, 'Input');
+});
+
 test('Field links its hint or error to the control; Switch is described by its description', () => {
   render(<>
     <O.Field id="a" label="A" hint="Hint"><O.Input id="a" aria-describedby="other" /></O.Field>
