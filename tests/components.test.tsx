@@ -124,7 +124,7 @@ test('OmakaseLinkProvider sets the link component for NavItem, Breadcrumb and St
   assert.equal(links[1]!.getAttribute('aria-current'), 'page');
   assert.ok(links[1]!.classList.contains('om-stab-on'));
   assert.equal(links[0]!.hasAttribute('aria-current'), false);
-  same(tabs.querySelector('[role="tab"]'), null);
+  same(tabs.querySelector('button'), null);
 });
 
 test('link tabs keep modifier clicks for the browser (the link component decides)', () => {
@@ -136,7 +136,7 @@ test('link tabs keep modifier clicks for the browser (the link component decides
   assert.equal(prevented, false, 'Omakase does not cancel a Cmd-click on a plain <a>');
 });
 
-test('StatusTabs buttons: custom icon, onChange, roving tabindex and arrow keys', () => {
+test('StatusTabs buttons: a group of toggle buttons with a custom icon, all in the Tab order, no arrow-key capture', () => {
   const changes: string[] = [];
   function Tabs() {
     const [v, setV] = React.useState<'all' | 'you' | 'failed'>('all');
@@ -145,26 +145,38 @@ test('StatusTabs buttons: custom icon, onChange, roving tabindex and arrow keys'
     ]} />;
   }
   render(<Tabs />);
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const strip = $('.om-tabs');
+  assert.equal(strip.getAttribute('role'), 'group');
+  assert.equal(strip.getAttribute('aria-label'), 'Filter by status');
+  same(document.querySelector('[role="tab"],[role="tablist"]'), null, 'no tab roles without a tab panel');
+  const tabs = [...strip.querySelectorAll<HTMLButtonElement>('button.om-stab')];
   assert.equal(tabs.length, 3);
-  assert.equal($('[role="tablist"]').getAttribute('aria-label'), 'Filter by status');
   assert.ok(tabs[1]!.querySelector('[data-icon="needs-you"]'), 'custom icon shown');
   same(tabs[1]!.querySelector('.om-st'), null);
   assert.ok(tabs[2]!.querySelector('.om-st-ret'), 'status glyph still works');
-  assert.deepEqual(tabs.map((t) => t.tabIndex), [0, -1, -1]);
+  assert.deepEqual(tabs.map((t) => t.getAttribute('aria-pressed')), ['true', 'false', 'false']);
+  assert.deepEqual(tabs.map((t) => t.tabIndex), [0, 0, 0], 'every button is in the Tab order');
   act(() => tabs[0]!.focus());
-  key(tabs[0]!, 'ArrowRight');
-  same(document.activeElement, tabs[1]);
-  key(tabs[1]!, 'End');
-  same(document.activeElement, tabs[2]);
-  key(tabs[2]!, 'ArrowRight');
-  same(document.activeElement, tabs[0], 'wraps around');
-  key(tabs[0]!, 'ArrowLeft');
-  same(document.activeElement, tabs[2]);
+  const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+  act(() => { tabs[0]!.dispatchEvent(ev); });
+  assert.equal(ev.defaultPrevented, false, 'arrow keys are left alone (page scroll still works)');
+  same(document.activeElement, tabs[0]);
   click(tabs[2]!);
   assert.deepEqual(changes, ['failed']);
-  assert.equal(tabs[2]!.getAttribute('aria-selected'), 'true');
-  assert.deepEqual(tabs.map((t) => t.tabIndex), [-1, -1, 0]);
+  assert.deepEqual(tabs.map((t) => t.getAttribute('aria-pressed')), ['false', 'false', 'true']);
+});
+
+test('StatusTabs with only some hrefs renders each item as what it is', () => {
+  const changes: string[] = [];
+  render(<O.StatusTabs value="runs" onChange={(k) => changes.push(k)} items={[{ key: 'runs', label: 'Runs', href: '/runs' }, { key: 'more', label: 'More filters' }]} />);
+  const strip = $('nav.om-tabs');
+  const link = $<HTMLAnchorElement>('a.om-stab', strip);
+  assert.equal(link.getAttribute('href'), '/runs');
+  assert.equal(link.getAttribute('aria-current'), 'page');
+  const button = $<HTMLButtonElement>('button.om-stab', strip);
+  assert.equal(button.getAttribute('aria-pressed'), 'false');
+  click(button);
+  assert.deepEqual(changes, ['more']);
 });
 
 test('Segmented: arrow keys move the selection like radio buttons', () => {

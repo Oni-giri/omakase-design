@@ -196,7 +196,7 @@ The filter strip at the top of a list: white, each tab led by its status glyph, 
 - No grey strip background and no grey pill on the selected tab: that reads as dull.
 - Hover is a faint blue wash (`accent-wash`).
 - Each tab can lead with a `status` glyph or any `icon` (an `Icon…` component), for tabs that are not a status, such as Needs you.
-- When the filter lives in the URL, give every item an `href`: the tabs become real links in a `nav` (through the app's link component, see Links), the selected one with `aria-current="page"`, and the app derives `value` from the URL. Without `href`, they are tab buttons that call `onChange`; arrow keys, Home and End move between them.
+- When the filter lives in the URL, give the items an `href`: they become real links in a `nav` (through the app's link component, see Links), the selected one with `aria-current="page"`, and the app derives `value` from the URL. Items without `href` are toggle buttons (`aria-pressed`) in a labelled group that call `onChange`. A strip can mix both. It filters the list below, so it does not use the tab roles (they need a tab panel).
 
 ```tsx
 <StatusTabs value={f} onChange={setF} items={[{ key: "all", label: "All", count: 9 }, { key: "review", label: "In review", status: "review", count: 2 }]} />
@@ -204,7 +204,7 @@ The filter strip at the top of a list: white, each tab led by its status glyph, 
 ```
 
 ```html
-<div class="om-tabs" role="tablist"><button class="om-stab om-stab-on" role="tab" aria-selected="true">All<span class="om-stab-n">9</span></button></div>
+<div class="om-tabs" role="group" aria-label="Filter by status"><button type="button" class="om-stab om-stab-on" aria-pressed="true">All<span class="om-stab-n">9</span></button></div>
 <nav class="om-tabs" aria-label="Filter by status"><a class="om-stab om-stab-on" href="/runs" aria-current="page">All</a><a class="om-stab" href="/runs?status=failed">Failed</a></nav>
 ```
 
