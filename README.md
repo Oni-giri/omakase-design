@@ -17,11 +17,12 @@ The agent then installs the system on its first UI task (`skill/omakase/install.
 | Path | What |
 | --- | --- |
 | `css/omakase.css` | The one file to include: fonts, tokens as CSS variables, every component (`om-` classes). Generated. |
+| `fonts/` | Inter and JetBrains Mono as WOFF2, with their licences. `css/omakase.css` loads them from `../fonts/`, so copy `css/` and `fonts/` side by side. |
 | `css/components.css` | Component source CSS. |
 | `tokens/tokens.json` | Source of truth: colours, type, spacing, radius, shadows, each with a usage note. |
 | `tokens/tokens.css` | Tokens as CSS custom properties plus `.om-text-*` type classes. Generated. |
 | `tokens/tailwind.preset.cjs`, `tokens/tailwind-v4.css` | Tailwind v3 preset and v4 theme mapping to the same tokens. Generated. |
-| `react/` | Typed React 18+ components (no dependencies), meant to be copied into an app. `react/icons.tsx` is generated from `icons/`. |
+| `react/` | Typed React 19 components (no dependencies), meant to be copied into an app. `react/icons.tsx` is generated from `icons/`. |
 | `examples/app.html` | A full list page in plain HTML. |
 | `examples/react/DetailPage.tsx` | A detail page composed from the React components. |
 | `examples/brewhunt.html` | A public catalogue page in comfortable density (field test on another app). |
@@ -29,13 +30,14 @@ The agent then installs the system on its first UI task (`skill/omakase/install.
 | `docs/` | Principles, component catalogue, page patterns, screenshots. |
 | `scripts/build.mjs` | Regenerates the generated files (`node scripts/build.mjs`, no dependencies). |
 | `scripts/check.mjs` | Style check for an app's code: pills, grey fills, side sheets, hard-coded colours… |
+| `scripts/verify.mjs`, `tests/` | Checks for this repo (`npm install`, then `npm run verify`): generated files up to date, style check, type check and tests with React 19. Dev-only; apps get no dependency. |
 | `skill/omakase/` | Drop-in agent skill: `SKILL.md` and `install.sh`. |
 
 ## Versions
 
-Releases are git tags (`v0.2.1`, …). [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each, with **Upgrade steps** an agent applies to an app. To update an app built with Omakase, tell its agent: *"Update Omakase to the latest version."* With the skill installed, it re-runs the installer, reads the changelog from the app's `omakase/VERSION` onwards and applies the steps.
+Releases are git tags (`v0.3.0`, …). [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each, with **Upgrade steps** an agent applies to an app. To update an app built with Omakase, tell its agent: *"Update Omakase to the latest version."* With the skill installed, it re-runs the installer, reads the changelog from the app's `omakase/VERSION` onwards and applies the steps.
 
-Releasing a new version: add an entry at the top of `CHANGELOG.md` (with Upgrade steps), bump `version` in `package.json`, run `node scripts/build.mjs`, commit, then `git tag vX.Y.Z && git push --tags`.
+Releasing a new version: add an entry at the top of `CHANGELOG.md` (with Upgrade steps), bump `version` in `package.json`, run `node scripts/build.mjs` and `npm run verify`, commit, then `git tag vX.Y.Z && git push --tags`.
 
 ## Quick start
 

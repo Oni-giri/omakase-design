@@ -3,10 +3,13 @@
 ## v0.1 (done)
 Tokens, `omakase.css`, about 40 React components, agent instructions, a drop-in agent skill with an installer and a style check, examples for a list and a detail page.
 
-## v0.2 (now, 0.2.1)
+## v0.2 (done, 0.2.1)
 Dark theme, comfortable density, label shapes so meaning never rests on colour alone, inline icons, catalogue components (tile, code block, sparkline, search, top bar, prose) from the Brewhunt field test.
 
-## v0.3: covering more of a typical web app
+## v0.3.0 (now)
+Self-hosted fonts, router-friendly links (`OmakaseLinkProvider`), status tabs as links with icons, focus handling in pop-ups, the select arrow fix, React 19 and repo checks (type check and tests), from the Act-CI React move.
+
+## v0.3.x: covering more of a typical web app
 - Components: date picker, combobox with search, pagination, file drop zone, tooltip (for non-essential hints only), toggle group, tree list, diff viewer.
 - Settings page and dashboard examples, plus a phone example.
 - Simple charts in the style: line and bar helpers on top of tokens.

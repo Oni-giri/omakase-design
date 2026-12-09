@@ -4,6 +4,32 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 
 **For agents updating an app:** read every entry newer than the version in your app's `omakase/VERSION`, oldest first, and apply each **Upgrade steps** list to the app's code. Then run `node omakase/scripts/check.mjs src` and look at the app in both themes.
 
+## [0.3.0] — 2026-12-09
+
+### Added
+- **Self-hosted fonts**: Inter and JetBrains Mono ship in `fonts/` as variable WOFF2 files (latin and latin-ext, `font-display: swap`) with their OFL licences. `css/omakase.css` loads them from `../fonts/` instead of importing Google Fonts, so no page contacts a font service. Same font versions as before (Inter 4.001, JetBrains Mono 2.211); 184.5 KiB in all, an English page loads 86.6 KiB. Source and hashes: `fonts/README.md`.
+- **Link component** for React: `OmakaseLinkProvider` and a `linkComponent` prop on `NavItem`, `Breadcrumb` and `StatusTabs`, so a router handles clicks without a page reload. Omakase still depends on no router. Also `useLinkComponent`, and the types `LinkProps` and `LinkComponent`.
+- `StatusTabs`: items with `href` become real links in a `nav` (with `aria-current`); each item can take an `icon` instead of a status glyph.
+- `Modal` and `CommandPalette`: focus moves in on open, Tab stays inside, Esc closes only the topmost one, the page behind does not scroll, and focus returns to the element that opened it. `Modal` takes `initialFocus`.
+- `IconChevronDown` (`icons/chevron-down.svg`) and the `om-select` wrapper.
+- Repo checks (dev-only, nothing for apps): `npm run verify` runs `build.mjs --check`, the style check, a type check and tests with React 19.
+
+### Changed
+- **React 19 is required** (peer dependency `react >= 19`): `Input`, `Select`, `Textarea`, `Button` and `BulkAction` take `ref` as a plain prop instead of `forwardRef`.
+- Selects draw their own chevron 12px from the right edge, with the text ending before it, instead of the browser arrow pinned to the border (the fix Act-CI made in its #10).
+- Tab buttons in `StatusTabs` and options in `Segmented` move with the arrow keys; only the selected one is in the Tab order.
+- Accessibility: `Field` links its hint or error to the control; `Switch` is described by its description; `CommandPalette` is a combobox with an active option; the unread dot is announced; `Modal` is labelled by its title.
+- A scrim click closes a modal only when the press starts on the scrim (dragging a text selection out no longer closes it). Tall modals scroll inside the overlay.
+- `Breadcrumb` items without `href` render as text instead of an `<a>` without a link.
+
+### Upgrade steps
+1. Reinstall. If the app copies the CSS some other way, copy `fonts/` next to `css/` too (the CSS loads `../fonts/<file>`), and keep the licence files.
+2. Remove any Google Fonts `<link>` or `@import` for Inter or JetBrains Mono, and any Content-Security-Policy exception for `fonts.googleapis.com` or `fonts.gstatic.com`.
+3. React apps must use React 19. A React 18 app stays on 0.2.1 until it upgrades React.
+4. React apps with a router: wrap the app in `<OmakaseLinkProvider component={RouterLink}>`, with an adapter defined outside any component (AGENTS.md section 1). Then use `href`s on `NavItem`, `Breadcrumb` and, when the filter is in the URL, `StatusTabs` items.
+5. HTML pages: wrap each single select in `<div class="om-select">` and add the chevron icon after it (docs/components.md, Field).
+6. Remove app code that did a dialog's job around `Modal` (its own Esc listener, scroll lock or focus restore), so it does not run twice.
+
 ## [0.2.1] — 2026-11-27
 
 ### Changed
