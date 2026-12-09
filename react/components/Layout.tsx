@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cx } from '../cx';
+import { useLinkComponent, type LinkComponent } from './Link';
 
 export interface AppRootProps {
   /** The four corner washes. Default true. */
@@ -47,13 +48,21 @@ export function NavGroup({ label, end, children }: { label?: string; end?: boole
   return <div className={cx('om-nav-group', end && 'om-nav-group-end')}>{label && <span className="om-overline">{label}</span>}{children}</div>;
 }
 
-export interface NavItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> { icon?: React.ReactNode; active?: boolean; count?: React.ReactNode; /** Filled red bubble: only for things that need attention. */ alert?: boolean }
-export function NavItem({ icon, active, count, alert, children, className, ...rest }: NavItemProps) {
-  return (
-    <a className={cx('om-nav', active && 'om-nav-on', className)} aria-current={active ? 'page' : undefined} {...rest}>
-      {icon}{children}{count != null && <span className={cx('om-count', alert && 'om-count-alert')}>{count}</span>}
-    </a>
-  );
+export interface NavItemProps extends React.ComponentPropsWithRef<'a'> {
+  icon?: React.ReactNode;
+  active?: boolean;
+  count?: React.ReactNode;
+  /** Filled red bubble: only for things that need attention. */
+  alert?: boolean;
+  /** Link component for this item. Defaults to the one from OmakaseLinkProvider, else a plain `<a>`. */
+  linkComponent?: LinkComponent;
+}
+/** A sidebar link. With an `href` it renders the app's link component, so Cmd/Ctrl-click and middle-click still open a new tab. */
+export function NavItem({ icon, active, count, alert, children, className, linkComponent, href, ...rest }: NavItemProps) {
+  const L = useLinkComponent(linkComponent);
+  const props = { className: cx('om-nav', active && 'om-nav-on', className), 'aria-current': active ? ('page' as const) : undefined, ...rest };
+  const content = <>{icon}{children}{count != null && <span className={cx('om-count', alert && 'om-count-alert')}>{count}</span>}</>;
+  return href == null ? <a {...props}>{content}</a> : <L {...props} href={href}>{content}</L>;
 }
 
 export function PageHeader({ title, large, breadcrumb, actions, children }: { title: React.ReactNode; large?: boolean; breadcrumb?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }) {
@@ -66,13 +75,16 @@ export function PageHeader({ title, large, breadcrumb, actions, children }: { ti
   );
 }
 
-export function Breadcrumb({ items }: { items: Array<{ label: string; href?: string }> }) {
+export interface BreadcrumbItem { label: React.ReactNode; href?: string }
+/** Path to the current page. The last item is the current page; earlier items with an `href` are links. */
+export function Breadcrumb({ items, label = 'Breadcrumb', linkComponent }: { items: BreadcrumbItem[]; label?: string; /** Defaults to the one from OmakaseLinkProvider, else `<a>`. */ linkComponent?: LinkComponent }) {
+  const L = useLinkComponent(linkComponent);
   return (
-    <nav className="om-crumbs" aria-label="Breadcrumb">
+    <nav className="om-crumbs" aria-label={label}>
       {items.map((it, i) => (
         <React.Fragment key={i}>
           {i > 0 && <span aria-hidden="true">/</span>}
-          {i === items.length - 1 ? <span aria-current="page">{it.label}</span> : <a href={it.href}>{it.label}</a>}
+          {i === items.length - 1 ? <span aria-current="page">{it.label}</span> : it.href != null ? <L href={it.href}>{it.label}</L> : <span>{it.label}</span>}
         </React.Fragment>
       ))}
     </nav>
