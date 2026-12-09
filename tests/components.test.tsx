@@ -266,6 +266,134 @@ test('Esc closes only the topmost dialog', () => {
   assert.deepEqual(closed, ['inner']);
 });
 
+test('Esc closes the inner of two nested modals opened in the same commit, then the outer; scroll unlocks after both', () => {
+  const closed: string[] = [];
+  function Nested() {
+    const [a, setA] = React.useState(true);
+    const [b, setB] = React.useState(true);
+    return <O.Modal open={a} title="Outer" onClose={() => { closed.push('outer'); setA(false); }}><input id="ai" />
+      <O.Modal open={b} title="Inner" onClose={() => { closed.push('inner'); setB(false); }}><input id="bi" /></O.Modal>
+    </O.Modal>;
+  }
+  render(<Nested />);
+  same(document.activeElement, $('#bi'), 'the inner modal has focus');
+  key(document.activeElement!, 'Escape');
+  assert.deepEqual(closed, ['inner']);
+  same(document.activeElement, $('#ai'), 'focus moves to the outer modal');
+  assert.equal(document.documentElement.style.overflow, 'hidden', 'still locked while the outer is open');
+  key(document.activeElement!, 'Escape');
+  assert.deepEqual(closed, ['inner', 'outer']);
+  assert.equal(document.documentElement.style.overflow, '');
+});
+
+test('A modal opened from the command palette returns focus to what opened the palette', () => {
+  function PaletteThenModal() {
+    const [p, setP] = React.useState(false);
+    const [m, setM] = React.useState(false);
+    return <div>
+      <button id="openPalette" onClick={() => setP(true)}>palette</button>
+      <O.CommandPalette open={p} onClose={() => setP(false)} groups={[{ label: 'G', items: [{ id: 'n', label: 'New issue', run: () => setM(true) }] }]} />
+      <O.Modal open={m} title="New issue" onClose={() => setM(false)}><input id="mi" /></O.Modal>
+    </div>;
+  }
+  render(<PaletteThenModal />);
+  const opener = $<HTMLButtonElement>('#openPalette');
+  act(() => opener.focus());
+  click(opener);
+  key($('input[role="combobox"]'), 'Enter');
+  same(document.activeElement, $('#mi'), 'the modal took focus');
+  key($('#mi'), 'Escape');
+  same(document.activeElement, opener, 'focus is back on the palette opener, not on body');
+});
+
+test('When the opener is gone, focus goes to the nearest remaining control instead of body', () => {
+  function List() {
+    const [rows, setRows] = React.useState(['a', 'b']);
+    const [editing, setEditing] = React.useState<string | null>(null);
+    return <div id="list">
+      {rows.map((r) => <button key={r} id={`row-${r}`} onClick={() => setEditing(r)}>{r}</button>)}
+      <O.Modal open={editing != null} title="Delete row" onClose={() => setEditing(null)} footer={<button id="del" onClick={() => { setRows((x) => x.filter((r) => r !== editing)); setEditing(null); }}>Delete</button>}>Sure?</O.Modal>
+    </div>;
+  }
+  render(<List />);
+  const b = $<HTMLButtonElement>('#row-b');
+  act(() => b.focus());
+  click(b);
+  click($('#del'));
+  assert.equal(document.getElementById('row-b'), null);
+  same(document.activeElement, $('#row-a'));
+});
+
+test('Tab never leaves the modal through a radio group or a positive tabindex, and the page behind is inert', () => {
+  function Radios() {
+    const [o, setO] = React.useState(false);
+    return <div>
+      <button id="openR" onClick={() => setO(true)}>r</button><button id="after">after</button>
+      <O.Modal open={o} title="Radios" onClose={() => setO(false)}><input id="first" />
+        <label><input type="radio" name="x" id="r1" />1</label><label><input type="radio" name="x" id="r2" />2</label><label><input type="radio" name="x" id="r3" defaultChecked />3</label>
+        <input id="last" />
+      </O.Modal>
+    </div>;
+  }
+  render(<Radios />);
+  click($('#openR'));
+  const dialog = $('[role="dialog"]');
+  const outside = $('#openR');
+  assert.ok(outside.closest('[inert]') || outside.parentElement!.querySelector(':scope > [inert]') || [...outside.parentElement!.children].some((c) => c !== dialog.closest('.om-overlay') && c.hasAttribute('inert')), 'siblings outside the overlay are inert');
+  assert.equal($('#after').hasAttribute('inert'), true);
+  assert.equal(dialog.closest('[inert]'), null, 'the dialog itself is not inert');
+  const seen: string[] = [];
+  act(() => $('#first').focus());
+  for (let i = 0; i < 6; i++) { key(document.activeElement!, 'Tab'); seen.push((document.activeElement as HTMLElement).id || (document.activeElement as HTMLElement).getAttribute('aria-label') || '?'); }
+  assert.deepEqual(seen, ['r3', 'last', 'Close', 'first', 'r3', 'last'], 'the radio group is one stop: its checked radio');
+  act(() => $('#r1').focus());
+  key($('#r1'), 'Tab');
+  same(document.activeElement, $('#last'), 'Tab from any radio of the group goes past the group');
+  key($('#last'), 'Tab', { shiftKey: true });
+  same(document.activeElement, $('#r3'));
+  key(document.activeElement!, 'Escape');
+  assert.equal($('#after').hasAttribute('inert'), false, 'inert removed on close');
+});
+
+test('Positive tabindex inside a modal comes first, like the browser', () => {
+  render(<O.Modal open title="Order" onClose={() => {}}><input id="z" /><input id="p" tabIndex={1} /></O.Modal>);
+  const close = $<HTMLButtonElement>('button[aria-label="Close"]');
+  act(() => $('#p').focus());
+  key($('#p'), 'Tab');
+  same(document.activeElement, close);
+  key(close, 'Tab');
+  same(document.activeElement, $('#z'));
+  key($('#z'), 'Tab');
+  same(document.activeElement, $('#p'), 'wraps to the positive tabindex');
+});
+
+test('Scroll lock pads for the scrollbar, except with scrollbar-gutter: stable', () => {
+  const html = document.documentElement;
+  const realGCS = window.getComputedStyle;
+  let gutter = 'auto';
+  Object.defineProperty(html, 'clientWidth', { value: window.innerWidth - 15, configurable: true });
+  (window as unknown as { getComputedStyle: typeof realGCS }).getComputedStyle = ((el: Element, pseudo?: string | null) => {
+    const cs = realGCS(el, pseudo);
+    if (el !== html) return cs;
+    return new Proxy(cs, { get: (t, k) => (k === 'getPropertyValue' ? (n: string) => (n === 'scrollbar-gutter' ? gutter : t.getPropertyValue(n)) : Reflect.get(t, k)) });
+  }) as typeof realGCS;
+  globalThis.getComputedStyle = window.getComputedStyle;
+  try {
+    const host = render(<O.Modal open title="A" onClose={() => {}}>x</O.Modal>);
+    assert.match(document.body.style.paddingRight, /15px/);
+    act(() => roots.pop()!.unmount()); host.remove();
+    assert.equal(document.body.style.paddingRight, '');
+    gutter = 'stable';
+    render(<O.Modal open title="B" onClose={() => {}}>x</O.Modal>);
+    assert.equal(document.documentElement.style.overflow, 'hidden');
+    assert.equal(document.body.style.paddingRight, '', 'no padding: the gutter stays reserved');
+  } finally {
+    (window as unknown as { getComputedStyle: typeof realGCS }).getComputedStyle = realGCS;
+    globalThis.getComputedStyle = realGCS;
+    delete (html as unknown as Record<string, unknown>).clientWidth;
+  }
+});
+
 test('CommandPalette: focus in the input, arrows set the active option, Enter runs it, focus returns', () => {
   const ran: string[] = [];
   function P() {
