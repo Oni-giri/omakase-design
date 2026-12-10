@@ -10,6 +10,7 @@
 // Known limits: closed shadow roots cannot be looked into, so content in one beside the dialog is not made inert as a
 // part and a field focused inside one is only seen as its host. A dialog slotted into a shadow tree leaves the rest of
 // that tree as it is. Shift-Tab round to a cross-origin iframe that is the last control focuses the frame itself first.
+// A dialog hidden or shown by a closed <details> or content-visibility: hidden is noticed at the next key or press.
 import * as React from 'react';
 
 const TABBABLE = [
@@ -63,7 +64,8 @@ interface Entry {
   order: number;
   /** The last element focused inside the dialog, for the Tab guards (Tab out of an iframe has no relatedTarget). */
   last: Element | null;
-  /** Visible at the last recompute; a hidden dialog (Suspense, CSS, a closed details) is skipped until it shows again. */
+  /** Visible at the last recompute, false once focus left it for being hidden; a hidden dialog (Suspense, CSS, a closed
+   *  details) is skipped until it shows again, and then takes focus back. */
   shown: boolean;
   /** Removes the dialog's listeners and observers. */
   stop?: () => void;
@@ -84,8 +86,8 @@ interface Shared {
   records: WeakMap<Element, Opened>;
   /** The top dialog at the last recompute. */
   lastTop?: Entry;
-  /** How often the app cleared an inert in this task: once is set again, twice leaves it to the app (code that keeps
-   *  clearing it cannot loop with us). Forgotten at the next task, so an app that toggles inert later is still followed. */
+  /** How often the app cleared an inert since the last timer ran: once is set again, twice leaves it to the app (code
+   *  that keeps clearing it cannot loop with us). Forgotten when the next timer runs, so later app toggles are followed. */
   cleared?: WeakMap<Element, number>;
   /** A reset of `cleared` is pending. */
   clearing?: boolean;
@@ -153,7 +155,7 @@ export function FocusGuard({ dialog, at }: { dialog: React.RefObject<HTMLElement
 // shadow roots) are never inert. Toasts and [data-om-keep-active] stay usable as a whole; a live region stays in the
 // accessibility tree, so it is still announced, but the controls in it are inert. An inert the app sets itself is never
 // touched; one the app sets on an element while a dialog is open becomes the app's; one it clears is set again, but a
-// second clear in the same task leaves it to the app.
+// second clear before the next timer runs leaves it to the app.
 const KEEP = '.om-toast-wrap,[data-om-keep-active]';
 const LIVE = '[aria-live]:not([aria-live="off"]),[role="status"],[role="alert"]';
 const KEEP_ANY = `${KEEP},${LIVE}`;
@@ -181,8 +183,15 @@ function wantedInert(t: Entry | undefined): Set<Element> {
 }
 
 const hasFocusable = (n: Element) => n.matches(TABBABLE) || !!n.querySelector(TABBABLE);
-/** A page change that cannot alter what should be inert: text only, inside the top dialog, or plain content in a live region. */
+/**
+ * A page change that cannot alter what should be inert: text only, inside the top dialog, or plain content in a live
+ * region. Of attribute changes, only a control in a live region that may take focus now, and a dialog hidden or shown.
+ */
 function quiet(r: MutationRecord, t: Entry | undefined): boolean {
+  const el = r.target as Element;
+  if (r.type === 'attributes') {
+    return r.attributeName === 'hidden' ? !S.stack.some((e) => within(el, e.overlay)) : !el.closest(LIVE) || !!el.closest(KEEP) || !!t?.overlay.contains(el);
+  }
   const nodes = [...Array.from(r.addedNodes), ...Array.from(r.removedNodes)].filter((n): n is Element => n instanceof Element);
   if (!nodes.length || (t && t.overlay.contains(r.target))) return true;
   const target = r.target instanceof Element ? r.target : null;
@@ -193,7 +202,7 @@ function onRecords(records: MutationRecord[], schedule = true) {
   const t = top();
   const counted = new Set<Element>(); // set and cleared in one go is one clear
   for (const r of records) {
-    if (r.type === 'attributes') {
+    if (r.attributeName === 'inert') {
       const el = r.target as Element;
       if (counted.has(el)) continue;
       counted.add(el);
@@ -245,7 +254,8 @@ function watch() {
   S.observer ??= new MutationObserver((r) => onRecords(r));
   const roots = new Set<Node>([document.body]);
   for (const e of S.stack) for (const a of ancestry(e.overlay)) { const r = a.getRootNode(); if (r instanceof ShadowRoot) roots.add(r); }
-  for (const root of roots) S.observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['inert'] });
+  const attributeFilter = ['inert', 'hidden', 'disabled', 'href', 'tabindex', 'contenteditable'];
+  for (const root of roots) S.observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter });
 }
 
 // ---- Scroll lock, on while a dialog is on screen
@@ -343,8 +353,9 @@ export function useDialog(open: boolean, onClose: () => void, ref: React.RefObje
       (initialFocus?.current ?? firstFocus(el, body?.current ?? el)).focus();
     };
     const entry: Entry = { el, overlay: el.closest<HTMLElement>('.om-overlay') ?? el, order: opening.order, last: null, shown: true, focusFirst };
-    // Before any key or click is handled, catch a top dialog that hid or showed without resizing (a closed <details>).
-    const check = () => { if (top() !== S.lastTop) recompute(); };
+    // Before any key or click is handled, catch a top dialog that hid or showed without resizing (a closed <details>,
+    // content-visibility: hidden), or that lost focus that way.
+    const check = () => { const t = top(); if (t !== S.lastTop || (t && !t.shown)) recompute(); };
     const onKey = (e: KeyboardEvent) => {
       check();
       if (top() !== entry || e.defaultPrevented || e.isComposing) return;
@@ -363,6 +374,11 @@ export function useDialog(open: boolean, onClose: () => void, ref: React.RefObje
       if (target instanceof Element && target.hasAttribute('data-om-focus-guard')) return;
       entry.last = within(el, target) ? target : null;
     };
+    // Focus the browser took away because the dialog was hidden: the dialog takes it back once it shows.
+    const onFocusOut = (e: FocusEvent) => {
+      const target = e.composedPath()[0];
+      if (!e.relatedTarget && within(el, target) && !rendered(target)) entry.shown = false;
+    };
     // The window loses focus when an iframe in the dialog takes it (keep the iframe as the last element) or when the
     // browser's own UI does (forget it, so Tab back in from there starts at the first control). After blur(), Tab goes
     // on from where focus was, so the last element is kept then.
@@ -380,6 +396,7 @@ export function useDialog(open: boolean, onClose: () => void, ref: React.RefObje
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', check, true);
       document.removeEventListener('focusin', onFocusIn, true);
+      document.removeEventListener('focusout', onFocusOut, true);
       window.removeEventListener('blur', onWindowBlur);
       resize?.disconnect();
       if (frame) cancelAnimationFrame(frame);
@@ -392,6 +409,7 @@ export function useDialog(open: boolean, onClose: () => void, ref: React.RefObje
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', check, true);
     document.addEventListener('focusin', onFocusIn, true);
+    document.addEventListener('focusout', onFocusOut, true);
     window.addEventListener('blur', onWindowBlur);
     resize?.observe(entry.overlay);
     return () => {
