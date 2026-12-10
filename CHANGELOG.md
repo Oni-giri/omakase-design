@@ -4,7 +4,7 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 
 **For agents updating an app:** read every entry newer than the version in your app's `omakase/VERSION`, oldest first, and apply each **Upgrade steps** list to the app's code. Then run `node omakase/scripts/check.mjs src` and look at the app in both themes.
 
-## [0.3.0] — 2026-12-09
+## [0.3.0] — 2026-12-10
 
 ### Added
 - **Self-hosted fonts**: Inter and JetBrains Mono ship in `fonts/` as variable WOFF2 files (latin and latin-ext, `font-display: swap`) with their OFL licences. `css/omakase.css` loads them from `../fonts/` instead of importing Google Fonts, so no page contacts a font service. Same font versions as before (Inter 4.001, JetBrains Mono 2.211); 184.5 KiB in all, an English page loads 86.6 KiB. Source and hashes: `fonts/README.md`.
