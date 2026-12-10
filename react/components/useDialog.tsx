@@ -191,9 +191,12 @@ function quiet(r: MutationRecord, t: Entry | undefined): boolean {
 function onRecords(records: MutationRecord[], schedule = true) {
   let dirty = false;
   const t = top();
+  const counted = new Set<Element>(); // set and cleared in one go is one clear
   for (const r of records) {
     if (r.type === 'attributes') {
       const el = r.target as Element;
+      if (counted.has(el)) continue;
+      counted.add(el);
       S.ours.delete(el); // the app set or cleared inert itself: from now on it is the app's
       const n = el.hasAttribute('inert') ? 0 : (S.cleared?.get(el) ?? 0) + 1;
       if (n) (S.cleared ??= new WeakMap()).set(el, n);
