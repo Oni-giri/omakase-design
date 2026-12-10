@@ -1,6 +1,15 @@
 // Shared behaviour of Omakase pop-ups (Modal, CommandPalette): focus moves in on open, Tab stays inside, Esc closes the
 // topmost one, the page behind neither scrolls nor takes focus (inert), and focus returns to what opened it.
 // Internal: not exported from react/index.ts.
+//
+// Every copy of this module on a page (an app may bundle Omakase twice, a micro-frontend may bring its own) shares one
+// state object at globalThis[Symbol.for('omakase.dialogs.v1')]. That key is permanent, and the Shared and Entry shapes
+// below only ever gain optional fields: a copy must work with an object an older copy made, so it fills in what is
+// missing and treats every field added later as optional.
+//
+// Known limits: closed shadow roots cannot be looked into, so content in one beside the dialog is not made inert as a
+// part and a field focused inside one is only seen as its host. A dialog slotted into a shadow tree leaves the rest of
+// that tree as it is. Shift-Tab round to a cross-origin iframe that is the last control focuses the frame itself first.
 import * as React from 'react';
 
 const TABBABLE = [
@@ -8,7 +17,10 @@ const TABBABLE = [
   'textarea:not([disabled])', 'iframe', 'audio[controls]', 'video[controls]', 'summary', '[contenteditable]:not([contenteditable="false"])', '[tabindex]',
 ].join(',');
 
-const shown = (el: Element) => !el.closest('[inert],[hidden]') && (typeof el.checkVisibility !== 'function' || el.checkVisibility({ visibilityProperty: true }));
+/** Rendered (not display: none here or above); getClientRects where checkVisibility is missing (Safari before 17.4). */
+const rendered = (el: Element, visibility = false) =>
+  typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: visibility }) : el.getClientRects().length > 0;
+const shown = (el: Element) => !el.closest('[inert],[hidden]') && rendered(el, true);
 
 /** Elements inside `root` (and inside open shadow roots in it) that Tab can reach, in document order. */
 export function tabbables(root: Element | ShadowRoot): HTMLElement[] {
@@ -20,38 +32,46 @@ export function tabbables(root: Element | ShadowRoot): HTMLElement[] {
   return out;
 }
 
-/** The focused element, looking into shadow roots. */
+/** The chain from `el` up to the document: [el, its parent or shadow host, ...]. */
+function ancestry(el: Element): Element[] {
+  const out: Element[] = [];
+  for (let n: Element | null = el; n; ) {
+    out.push(n);
+    const root = n.getRootNode();
+    n = n.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+  }
+  return out;
+}
+/** The focused element, looking into open shadow roots. */
 function deepActive(): Element | null {
   let a = document.activeElement;
   while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
   return a;
 }
-/** True if `el` is in the dialog `root`, also through shadow roots inside it. */
-const within = (root: Element, el: unknown): el is Element => el instanceof Element && (root.contains(el) || composedContains(root, el));
-function composedContains(root: Element, el: Element): boolean {
-  for (let n: Node | null = el; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) if (n === root) return true;
-  return false;
-}
+/** True if `el` is in `root`, also through shadow roots inside it. */
+const within = (root: Element, el: unknown): el is Element => el instanceof Element && (root.contains(el) || ancestry(el).includes(root));
 
 /** Where focus goes in a dialog that opens (or is returned to) without a given target. */
 function firstFocus(el: HTMLElement, body: HTMLElement = el.querySelector<HTMLElement>('.om-modal-b') ?? el): HTMLElement {
-  return el.querySelector<HTMLElement>('[data-autofocus]') ?? tabbables(body)[0] ?? el;
+  return el.querySelector<HTMLElement>('[data-autofocus],[autofocus]') ?? tabbables(body)[0] ?? el;
 }
 
-// ---- State shared by every copy of this module on the page (an app may bundle Omakase twice, or a micro-frontend may
-// bring its own copy): one stack, one set of inert attributes, one observer. A future incompatible copy uses another key.
+// ---- Shared state (see the header comment: fields are only ever added, as optional ones)
 interface Entry {
   el: HTMLElement;
   overlay: HTMLElement;
   order: number;
   /** The last element focused inside the dialog, for the Tab guards (Tab out of an iframe has no relatedTarget). */
   last: Element | null;
-  /** Visible at the last recompute; a dialog hidden by a Suspense fallback is skipped until it shows again. */
+  /** Visible at the last recompute; a hidden dialog (Suspense, CSS, a closed details) is skipped until it shows again. */
   shown: boolean;
+  /** Removes the dialog's listeners and observers. */
+  stop?: () => void;
+  /** Focuses where the dialog would on open. */
+  focusFirst?: () => void;
 }
 interface Opened { opener: Element | null; path: Element[]; before: HTMLElement | null; order: number }
 interface Shared {
-  version: 1;
   /** Open dialogs in the order they opened (topmost last). */
   stack: Entry[];
   /** Inert attributes this code added (an inert set by the app is never in it). */
@@ -59,22 +79,22 @@ interface Shared {
   opened: number;
   scheduled: boolean;
   observer: MutationObserver | null;
-  visibility: MutationObserver | null;
   scroll: { overflow: string; paddingRight: string } | null;
   /** What each dialog element was opened from, kept after it closes so a chain of dialogs can hand focus back. */
   records: WeakMap<Element, Opened>;
+  /** The top dialog at the last recompute. */
+  lastTop?: Entry;
+  /** How often the app cleared an inert while dialogs were open: once is set again, twice makes it the app's. */
+  cleared?: WeakMap<Element, number>;
 }
-const KEY = Symbol.for('omakase.dialogs.v1');
 const S: Shared = (() => {
-  const g = globalThis as unknown as Record<symbol, Shared | undefined>;
-  const found = g[KEY];
-  if (found?.version === 1) return found;
-  const fresh: Shared = { version: 1, stack: [], ours: new Set(), opened: 0, scheduled: false, observer: null, visibility: null, scroll: null, records: new WeakMap() };
-  if (!found) g[KEY] = fresh;
-  return fresh;
+  const g = globalThis as unknown as Record<symbol, Partial<Shared> | undefined>;
+  const s = (g[Symbol.for('omakase.dialogs.v1')] ??= {});
+  s.stack ??= []; s.ours ??= new Set(); s.opened ??= 0; s.scheduled ??= false; s.observer ??= null; s.scroll ??= null; s.records ??= new WeakMap();
+  return s as Shared;
 })();
 
-const visible = (e: Entry) => e.overlay.isConnected && (typeof e.overlay.checkVisibility !== 'function' || e.overlay.checkVisibility());
+const visible = (e: Entry) => e.overlay.isConnected && rendered(e.overlay);
 /** The topmost dialog that is on screen. */
 const top = (): Entry | undefined => { for (let i = S.stack.length - 1; i >= 0; i--) if (visible(S.stack[i]!)) return S.stack[i]; return undefined; };
 
@@ -125,27 +145,16 @@ export function FocusGuard({ dialog, at }: { dialog: React.RefObject<HTMLElement
   }} />;
 }
 
-// ---- Inert: everything outside the top dialog's overlay, worked out again on every open and close, and when the page
-// changes while a dialog is open (new siblings, portals, a Suspense boundary hiding or showing a dialog). The top
-// overlay's ancestors (also through shadow roots) are never inert. Toasts and [data-om-keep-active] stay usable as a
-// whole; a live region stays in the accessibility tree, so it is still announced, but the controls in it are inert.
-// An inert the app sets itself is never touched; one the app sets on an element while a dialog is open becomes the
-// app's, and one it clears is worked out again.
+// ---- Inert: everything outside the top dialog's overlay, worked out again on every open and close, when the page
+// changes while a dialog is open, and when the top dialog hides or shows. The top overlay's ancestors (also through
+// shadow roots) are never inert. Toasts and [data-om-keep-active] stay usable as a whole; a live region stays in the
+// accessibility tree, so it is still announced, but the controls in it are inert. An inert the app sets itself is never
+// touched; one the app sets on an element while a dialog is open becomes the app's; one it clears is set again once,
+// and a second clear leaves it to the app.
 const KEEP = '.om-toast-wrap,[data-om-keep-active]';
 const LIVE = '[aria-live]:not([aria-live="off"]),[role="status"],[role="alert"]';
 const KEEP_ANY = `${KEEP},${LIVE}`;
 const SKIP = /^(SCRIPT|STYLE|LINK|TEMPLATE|HEAD|META|NOSCRIPT)$/;
-
-/** The chain from `el` up to the document: [node, its parent or shadow host, ...]. */
-function ancestry(el: Element): Element[] {
-  const out: Element[] = [];
-  for (let n: Element | null = el; n; ) {
-    out.push(n);
-    const root = n.getRootNode();
-    n = n.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
-  }
-  return out;
-}
 
 function wantedInert(t: Entry | undefined): Set<Element> {
   const want = new Set<Element>();
@@ -169,19 +178,12 @@ function wantedInert(t: Entry | undefined): Set<Element> {
 }
 
 const hasFocusable = (n: Element) => n.matches(TABBABLE) || !!n.querySelector(TABBABLE);
-/** Whether a childList change can change what should be inert. Changes inside the top dialog, a toast or a live region's text are skipped. */
-function matters(r: MutationRecord, t: Entry | undefined): boolean {
-  const removed = Array.from(r.removedNodes).filter((n): n is Element => n instanceof Element);
-  const added = Array.from(r.addedNodes).filter((n): n is Element => n instanceof Element);
-  if (!removed.length && !added.length) return false;
-  if (removed.some((n) => S.ours.has(n))) return true;
-  const target = r.target instanceof Element ? r.target : r.target instanceof ShadowRoot ? r.target.host : null;
-  if (!target) return true;
-  if (r.target instanceof Element && t && within(t.overlay, target)) return false;
-  if (target.closest(KEEP)) return false;
-  if (target.closest('[inert]')) return added.some((n) => n.matches(KEEP_ANY) || !!n.querySelector(KEEP_ANY));
-  if (target.closest(LIVE)) return [...added, ...removed].some(hasFocusable);
-  return true;
+/** A page change that cannot alter what should be inert: text only, inside the top dialog, or plain content in a live region. */
+function quiet(r: MutationRecord, t: Entry | undefined): boolean {
+  const nodes = [...Array.from(r.addedNodes), ...Array.from(r.removedNodes)].filter((n): n is Element => n instanceof Element);
+  if (!nodes.length || (t && t.overlay.contains(r.target))) return true;
+  const target = r.target instanceof Element ? r.target : null;
+  return !!target?.closest(KEEP_ANY) && !nodes.some(hasFocusable);
 }
 function onRecords(records: MutationRecord[], schedule = true) {
   let dirty = false;
@@ -190,8 +192,10 @@ function onRecords(records: MutationRecord[], schedule = true) {
     if (r.type === 'attributes') {
       const el = r.target as Element;
       S.ours.delete(el); // the app set or cleared inert itself: from now on it is the app's
-      if (!el.hasAttribute('inert')) dirty = true; // cleared: work out again whether it should be inert
-    } else if (!dirty && matters(r, t)) dirty = true;
+      const n = el.hasAttribute('inert') ? 0 : (S.cleared?.get(el) ?? 0) + 1;
+      if (n) (S.cleared ??= new WeakMap()).set(el, n);
+      if (n === 1) dirty = true; // cleared once: set it again if it should be inert
+    } else if (!dirty && !quiet(r, t)) dirty = true;
   }
   if (dirty && schedule) scheduleRecompute();
 }
@@ -205,43 +209,38 @@ function scheduleRecompute() {
 function recompute() {
   S.scheduled = false;
   if (S.observer) onRecords(S.observer.takeRecords(), false); // the app's own inert changes first
+  // A dialog whose DOM was removed without React unmounting it (body.innerHTML = '') is dropped.
+  for (const e of S.stack) if (!e.overlay.isConnected) e.stop?.();
+  S.stack = S.stack.filter((e) => e.overlay.isConnected);
   S.stack.sort((a, b) => a.order - b.order);
   S.stack.forEach((e, i) => { if (e.overlay.style.getPropertyValue('--om-depth') !== String(i)) e.overlay.style.setProperty('--om-depth', String(i)); });
   const t = top();
-  for (const e of S.stack) {
-    const now = visible(e);
-    // A dialog that shows again (its Suspense boundary resolved) gets focus back if nothing else has it.
-    if (now && !e.shown && e === t) {
-      const a = deepActive();
-      if (!a || a === document.body) { if (!tryFocus(e.last)) firstFocus(e.el).focus(); }
-    }
-    e.shown = now;
-  }
+  const revealed = !!t && !t.shown; // hidden at the last recompute, on top now
+  for (const e of S.stack) e.shown = visible(e);
   const want = wantedInert(t);
   for (const el of Array.from(S.ours)) if (!want.has(el) || !el.isConnected) { el.removeAttribute('inert'); S.ours.delete(el); }
-  for (const el of want) if (!el.hasAttribute('inert')) { el.setAttribute('inert', ''); S.ours.add(el); }
+  for (const el of want) if (!el.hasAttribute('inert') && (S.cleared?.get(el) ?? 0) < 2) { el.setAttribute('inert', ''); S.ours.add(el); }
   setScrollLock(!!t);
+  S.lastTop = t;
+  if (!S.stack.length) S.cleared = new WeakMap();
   watch();
+  // Focus that is now inert (the app focused something behind the dialog), or that a dialog showing again had lost,
+  // goes back into the top dialog.
+  const a = deepActive();
+  if (t && (!a || a === document.body ? revealed : ancestry(a).some((n) => n.hasAttribute('inert')))) {
+    if (!tryFocus(t.last)) t.focusFirst ? t.focusFirst() : firstFocus(t.el).focus();
+  }
 }
 
-/** Observes the page (and the shadow roots dialogs live in) while any dialog is open, and the style of each overlay's ancestors. */
+/** Observes the page (and the shadow roots dialogs live in) while any dialog is open. */
 function watch() {
   S.observer?.takeRecords(); // drop the records of our own changes
-  S.visibility?.takeRecords();
   S.observer?.disconnect();
-  S.visibility?.disconnect();
-  if (!S.stack.length || typeof MutationObserver !== 'function') { S.observer = S.visibility = null; return; }
+  if (!S.stack.length || typeof MutationObserver !== 'function') { S.observer = null; return; }
   S.observer ??= new MutationObserver((r) => onRecords(r));
-  S.visibility ??= new MutationObserver(() => scheduleRecompute());
   const roots = new Set<Node>([document.body]);
-  const watched = new Set<Element>();
-  for (const e of S.stack) for (const a of ancestry(e.overlay)) {
-    watched.add(a);
-    const root = a.getRootNode();
-    if (root instanceof ShadowRoot) roots.add(root);
-  }
+  for (const e of S.stack) for (const a of ancestry(e.overlay)) { const r = a.getRootNode(); if (r instanceof ShadowRoot) roots.add(r); }
   for (const root of roots) S.observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['inert'] });
-  for (const a of watched) S.visibility.observe(a, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
 }
 
 // ---- Scroll lock, on while a dialog is on screen
@@ -309,7 +308,7 @@ function recordOpen(): Opened {
 }
 
 export interface DialogOptions {
-  /** Element to focus on open. Default: an element with `data-autofocus`, else the first field or button in `body`, else the dialog itself. */
+  /** Element to focus on open. Default: an element with `data-autofocus` or `autofocus`, else the first field or button in `body`, else the dialog itself. */
   initialFocus?: React.RefObject<HTMLElement | null>;
   /** Where to look for the first focusable element. Default: the dialog. */
   body?: React.RefObject<HTMLElement | null>;
@@ -334,15 +333,15 @@ export function useDialog(open: boolean, onClose: () => void, ref: React.RefObje
   React.useEffect(() => {
     const el = ref.current;
     if (!open || !el || !opening) return;
-    const entry: Entry = { el, overlay: el.closest<HTMLElement>('.om-overlay') ?? el, order: opening.order, last: null, shown: true };
-    S.records.set(el, opening);
-    S.stack.push(entry);
-    recompute();
-    if (!within(el, deepActive())) {
+    const focusFirst = () => {
       const { initialFocus, body } = latest.current.options;
       (initialFocus?.current ?? firstFocus(el, body?.current ?? el)).focus();
-    }
+    };
+    const entry: Entry = { el, overlay: el.closest<HTMLElement>('.om-overlay') ?? el, order: opening.order, last: null, shown: true, focusFirst };
+    // Before any key or click is handled, catch a top dialog that hid or showed without resizing (a closed <details>).
+    const check = () => { if (top() !== S.lastTop) recompute(); };
     const onKey = (e: KeyboardEvent) => {
+      check();
       if (top() !== entry || e.defaultPrevented || e.isComposing) return;
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -366,15 +365,29 @@ export function useDialog(open: boolean, onClose: () => void, ref: React.RefObje
       const a = deepActive();
       entry.last = a instanceof HTMLIFrameElement && within(el, a) ? a : null;
     };
-    entry.last = within(el, deepActive()) ? deepActive() : null;
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('focusin', onFocusIn, true);
-    window.addEventListener('blur', onWindowBlur);
-    return () => {
+    // An overlay that CSS hides (a media query, a stylesheet, Suspense's display: none) or shows again resizes to or from 0x0.
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (top() !== S.lastTop) scheduleRecompute(); }) : null;
+    entry.stop = () => {
       document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', check, true);
       document.removeEventListener('focusin', onFocusIn, true);
       window.removeEventListener('blur', onWindowBlur);
-      S.stack.splice(S.stack.indexOf(entry), 1);
+      resize?.disconnect();
+    };
+    S.records.set(el, opening);
+    S.stack.push(entry);
+    recompute();
+    if (!within(el, deepActive())) focusFirst();
+    entry.last = within(el, deepActive()) ? deepActive() : null;
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', check, true);
+    document.addEventListener('focusin', onFocusIn, true);
+    window.addEventListener('blur', onWindowBlur);
+    resize?.observe(entry.overlay);
+    return () => {
+      entry.stop?.();
+      const i = S.stack.indexOf(entry);
+      if (i >= 0) S.stack.splice(i, 1);
       entry.overlay.style.removeProperty('--om-depth');
       recompute();
       // Give focus back unless the app already moved it, or it is in a dialog nested in this one that stays open.

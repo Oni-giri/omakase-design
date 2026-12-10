@@ -165,7 +165,32 @@ function Copies() {
   return <main><Opener label="a">{(open, close) => <Modal open={open} title="A" onClose={close}><button id="in-a">in A</button></Modal>}</Opener></main>;
 }
 
-const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects, Susp, Live, Iframe, Big, Copies };
+/** Modals that CSS or a closed <details> can hide: in an aside a media query hides, and in a details element. */
+function Hiding() {
+  return <div><button id="page">page</button>
+    <style>{'@media (max-width: 700px) { #side { display: none } }'}</style>
+    <aside id="side"><Opener label="side">{(open, close) => <Modal open={open} title="Side" onClose={close}><button id="in-side">in</button></Modal>}</Opener></aside>
+    <details open id="det"><summary>more</summary>
+      <Opener label="det">{(open, close) => <Modal open={open} title="Det" onClose={close}><button id="in-det">in</button></Modal>}</Opener></details>
+  </div>;
+}
+
+/** Twelve nested modals over a toast. */
+function Nest({ n }: { n: number }) {
+  return <Opener label={String(n)}>{(open, close) => <Modal open={open} title={`M${n}`} onClose={close}>{n < 12 && <Nest n={n + 1} />}</Modal>}</Opener>;
+}
+function Deep() {
+  return <main><Toast state="done" action={{ label: 'Undo', onClick: () => {} }}>Saved.</Toast><Nest n={1} /></main>;
+}
+
+/** Content from HTML with an autofocus field that is not the first one. */
+function Autofocus() {
+  return <Opener label="af">{(open, close) => <Modal open={open} title="Autofocus" onClose={close}>
+    <div dangerouslySetInnerHTML={{ __html: '<input id="a1" aria-label="a1"><input id="a2" aria-label="a2" autofocus>' }} />
+  </Modal>}</Opener>;
+}
+
+const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects, Susp, Live, Iframe, Big, Copies, Hiding, Deep, Autofocus };
 const name = location.hash.slice(1);
 const Scene = scenes[name];
 if (Scene) createRoot(document.getElementById('root')!).render(<React.StrictMode><Scene /></React.StrictMode>);
