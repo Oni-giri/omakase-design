@@ -506,7 +506,7 @@ test('A modal whose page is removed (body.innerHTML) lets the page go, and stops
   const { result } = await cdp.send('Runtime.evaluate', { expression: 'document' });
   const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId! });
   await cdp.detach();
-  assert.deepEqual(listeners.filter((l) => ['keydown', 'pointerdown', 'focusin'].includes(l.type)).map((l) => l.type), []);
+  assert.deepEqual(listeners.filter((l) => ['keydown', 'pointerdown', 'focusin', 'focusout'].includes(l.type)).map((l) => l.type), []);
   assert.equal(await page.evaluate(() => document.querySelectorAll('[inert]').length), 0);
 });
 
@@ -580,4 +580,43 @@ test('Inert the app sets and clears in one go is set again', async () => {
   await page.evaluate(() => { const m = document.getElementById('main')!; m.inert = true; m.inert = false; });
   await settle();
   assert.equal(await inert('#main'), true);
+});
+
+test('A control in a live region that becomes usable behind a modal is made inert', async () => {
+  await scene('Live');
+  await page.click('#open-live');
+  await page.evaluate(() => {
+    document.querySelector('.om-alert')!.insertAdjacentHTML('beforeend',
+      '<button id="l-dis" disabled>a</button><a id="l-href">b</a><span id="l-tab">c</span><div id="l-edit">d</div><button id="l-hid" hidden>e</button>');
+  });
+  await settle();
+  await page.evaluate(() => {
+    (document.getElementById('l-dis') as HTMLButtonElement).disabled = false;
+    (document.getElementById('l-href') as HTMLAnchorElement).href = '#x';
+    document.getElementById('l-tab')!.tabIndex = 0;
+    document.getElementById('l-edit')!.contentEditable = 'true';
+    document.getElementById('l-hid')!.hidden = false;
+  });
+  await settle();
+  for (const id of ['l-dis', 'l-href', 'l-tab', 'l-edit', 'l-hid']) assert.equal(await inert(`#${id}`), true, id);
+});
+
+test('A modal hidden by hidden="until-found" or content-visibility lets the page go, and takes focus back when it shows', async () => {
+  await scene('Hiding');
+  await page.click('#open-uf');
+  await page.evaluate(() => document.getElementById('uf')!.setAttribute('hidden', 'until-found'));
+  await settle();
+  assert.equal(await inert('#page'), false);
+  await page.evaluate(() => document.getElementById('uf')!.removeAttribute('hidden'));
+  await settle();
+  assert.equal(await inert('#page'), true);
+  assert.equal(await active(), 'in-uf');
+  await page.evaluate(() => { document.getElementById('uf')!.style.contentVisibility = 'hidden'; });
+  await settle();
+  await page.evaluate(() => { document.getElementById('uf')!.style.contentVisibility = ''; });
+  await settle();
+  await page.keyboard.press('Shift');
+  assert.equal(await active(), 'in-uf', 'the next key brings focus back');
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await titles(), []);
 });

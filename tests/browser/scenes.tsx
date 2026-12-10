@@ -165,13 +165,14 @@ function Copies() {
   return <main><Opener label="a">{(open, close) => <Modal open={open} title="A" onClose={close}><button id="in-a">in A</button></Modal>}</Opener></main>;
 }
 
-/** Modals that CSS or a closed <details> can hide: in an aside a media query hides, and in a details element. */
+/** Modals that CSS, a closed <details> or hidden="until-found" can hide: in an aside a media query hides, in a details element, and in a div. */
 function Hiding() {
   return <div><button id="page">page</button>
     <style>{'@media (max-width: 700px) { #side { display: none } }'}</style>
     <aside id="side"><Opener label="side">{(open, close) => <Modal open={open} title="Side" onClose={close}><button id="in-side">in</button></Modal>}</Opener></aside>
     <details open id="det"><summary>more</summary>
       <Opener label="det">{(open, close) => <Modal open={open} title="Det" onClose={close}><button id="in-det">in</button></Modal>}</Opener></details>
+    <div id="uf"><Opener label="uf">{(open, close) => <Modal open={open} title="Found" onClose={close}><button id="in-uf">in</button></Modal>}</Opener></div>
   </div>;
 }
 
