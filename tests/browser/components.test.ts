@@ -268,6 +268,9 @@ test('Inert the app clears while a modal is open is set again, once', async () =
   await page.waitForTimeout(200);
   const changes = await page.evaluate(() => (window as unknown as { inertChanges: number }).inertChanges);
   assert.ok(changes <= 3, `the app's two changes and ours, no loop (saw ${changes})`);
+  await call('setAppInert', true);
+  await call('setAppInert', false);
+  assert.equal(await inert('#appctl'), true, 'a later toggle by the app is followed too');
   await page.keyboard.press('Escape');
   assert.equal(await inert('#appctl'), false, 'the app cleared it, so it is not inert after the modal');
 });

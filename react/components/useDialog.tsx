@@ -84,8 +84,11 @@ interface Shared {
   records: WeakMap<Element, Opened>;
   /** The top dialog at the last recompute. */
   lastTop?: Entry;
-  /** How often the app cleared an inert while dialogs were open: once is set again, twice makes it the app's. */
+  /** How often the app cleared an inert in this task: once is set again, twice leaves it to the app (code that keeps
+   *  clearing it cannot loop with us). Forgotten at the next task, so an app that toggles inert later is still followed. */
   cleared?: WeakMap<Element, number>;
+  /** A reset of `cleared` is pending. */
+  clearing?: boolean;
 }
 const S: Shared = (() => {
   const g = globalThis as unknown as Record<symbol, Partial<Shared> | undefined>;
@@ -149,8 +152,8 @@ export function FocusGuard({ dialog, at }: { dialog: React.RefObject<HTMLElement
 // changes while a dialog is open, and when the top dialog hides or shows. The top overlay's ancestors (also through
 // shadow roots) are never inert. Toasts and [data-om-keep-active] stay usable as a whole; a live region stays in the
 // accessibility tree, so it is still announced, but the controls in it are inert. An inert the app sets itself is never
-// touched; one the app sets on an element while a dialog is open becomes the app's; one it clears is set again once,
-// and a second clear leaves it to the app.
+// touched; one the app sets on an element while a dialog is open becomes the app's; one it clears is set again, but a
+// second clear in the same task leaves it to the app.
 const KEEP = '.om-toast-wrap,[data-om-keep-active]';
 const LIVE = '[aria-live]:not([aria-live="off"]),[role="status"],[role="alert"]';
 const KEEP_ANY = `${KEEP},${LIVE}`;
@@ -195,6 +198,7 @@ function onRecords(records: MutationRecord[], schedule = true) {
       const n = el.hasAttribute('inert') ? 0 : (S.cleared?.get(el) ?? 0) + 1;
       if (n) (S.cleared ??= new WeakMap()).set(el, n);
       if (n === 1) dirty = true; // cleared once: set it again if it should be inert
+      if (n && !S.clearing) { S.clearing = true; setTimeout(() => { S.cleared = new WeakMap(); S.clearing = false; }); }
     } else if (!dirty && !quiet(r, t)) dirty = true;
   }
   if (dirty && schedule) scheduleRecompute();
@@ -222,7 +226,6 @@ function recompute() {
   for (const el of want) if (!el.hasAttribute('inert') && (S.cleared?.get(el) ?? 0) < 2) { el.setAttribute('inert', ''); S.ours.add(el); }
   setScrollLock(!!t);
   S.lastTop = t;
-  if (!S.stack.length) S.cleared = new WeakMap();
   watch();
   // Focus that is now inert (the app focused something behind the dialog), or that a dialog showing again had lost,
   // goes back into the top dialog.
