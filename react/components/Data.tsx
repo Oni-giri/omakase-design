@@ -49,6 +49,9 @@ export function Tile({ text, color, large }: { text: string; color?: string; lar
 }
 
 /** One-line command with a copy button. */
+// Read by screen readers, not shown. The live region is a span of its own: a control inside a live region stays inert
+// behind an open dialog, so the Copy button must not be one.
+const VISUALLY_HIDDEN: React.CSSProperties = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' };
 export function CodeBlock({ code, prompt = '$', label = 'Copy' }: { code: string; prompt?: string; label?: string }) {
   const [copied, setCopied] = React.useState(false);
   const copy = async () => { try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ } };
@@ -56,7 +59,8 @@ export function CodeBlock({ code, prompt = '$', label = 'Copy' }: { code: string
     <div className="om-code">
       {prompt && <span className="om-code-p" aria-hidden="true">{prompt}</span>}
       <code className="om-code-t">{code}</code>
-      <button type="button" className="om-code-b" onClick={copy} aria-live="polite">{copied ? 'Copied' : label}</button>
+      <button type="button" className="om-code-b" onClick={copy}>{copied ? 'Copied' : label}</button>
+      <span role="status" style={VISUALLY_HIDDEN}>{copied ? 'Copied' : ''}</span>
     </div>
   );
 }

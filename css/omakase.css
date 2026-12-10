@@ -444,7 +444,8 @@
 .om-stat-d{font-size:12.5px;color:var(--ink-subtle)}
 
 /* ---- Overlays in a real page ---- */
-.om-overlay{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+/* --om-overlay-z raises every dialog (default 40); --om-depth is set by React per open dialog, so the newest paints on top. */
+.om-overlay{position:fixed;inset:0;z-index:calc(var(--om-overlay-z, 40) + var(--om-depth, 0));background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
 .om-overlay>.om-modal{margin:auto}
 /* The dialog itself takes focus only when it has nothing focusable; it is not a control, so no ring around it. */
 .om-modal:focus,.om-modal:focus-visible,.om-palette:focus,.om-palette:focus-visible{outline:none}

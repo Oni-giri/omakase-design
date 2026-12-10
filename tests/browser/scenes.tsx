@@ -2,7 +2,7 @@
 // (#tab, #stack, ...). Bundled for the browser by scripts/test-browser.mjs.
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Modal, Select, Toast } from '../../react';
+import { CodeBlock, InlineAlert, Modal, Select, Toast } from '../../react';
 
 /** Hooks the tests call through page.evaluate. */
 const hooks: Record<string, unknown> = {};
@@ -110,6 +110,69 @@ function Selects() {
   </div>;
 }
 
-const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects };
-const Scene = scenes[location.hash.slice(1)];
+/** A modal inside a Suspense boundary that suspends again, outside a transition, while the modal is open. */
+let pending: Promise<void> | null = null;
+let resolvePending = () => {};
+function Data() {
+  if (pending) throw pending;
+  return <span>data</span>;
+}
+function Susp() {
+  const [k, setK] = React.useState(0);
+  Object.assign(hooks, {
+    suspend: () => { pending = new Promise<void>((r) => { resolvePending = () => { pending = null; r(); }; }); setK((x) => x + 1); },
+    resume: () => resolvePending(),
+  });
+  return <div><header><button id="hdr">header</button></header>
+    <React.Suspense fallback={<div id="fallback"><button id="fb">loading</button></div>}>
+      <main><Data key={k} /><Opener label="susp">{(open, close) => <Modal open={open} title="Susp" onClose={close}><button id="in">in</button></Modal>}</Opener></main>
+    </React.Suspense></div>;
+}
+
+/** Live regions behind a modal: an alert with an action, a code block's Copy, a region with aria-live="off". */
+function Live() {
+  return <main>
+    <InlineAlert title="Deploy failed" actions={<button id="retry">Retry</button>}>Something broke.</InlineAlert>
+    <CodeBlock code="npm ci" />
+    <div aria-live="off" id="off"><button id="off-b">not live</button></div>
+    <Opener label="live">{(open, close) => <Modal open={open} title="Live" onClose={close}><input id="f" aria-label="f" /></Modal>}</Opener>
+  </main>;
+}
+
+/** An iframe last, or first, in the modal's body. */
+function Iframe() {
+  const frame = <iframe id="fr" title="frame" srcDoc="<button id=in1>in1</button><button id=in2>in2</button>" />;
+  return <main>
+    <Opener label="last">{(open, close) => <Modal open={open} title="Last" onClose={close}><input id="f" aria-label="f" />{frame}</Modal>}</Opener>
+    <Opener label="first">{(open, close) => <Modal open={open} title="First" onClose={close}>{frame}<input id="f" aria-label="f" /></Modal>}</Opener>
+  </main>;
+}
+
+/** A page of 2,000 rows, each with a status cell, and a live region that keeps changing. */
+function Big() {
+  return <div><main>{Array.from({ length: 2000 }, (_, i) => <div key={i}><span>row {i}</span><button>a</button><button>b</button><div role="status">ok</div></div>)}</main>
+    <div aria-live="polite" id="live" />
+    <Opener label="big">{(open, close) => <Modal open={open} title="Big" onClose={close}><button id="in">in</button></Modal>}</Opener></div>;
+}
+
+/** The app mounted in a shadow root, with a button outside it in the page. */
+function InShadow() {
+  return <Opener label="shadow">{(open, close) => <Modal open={open} title="In shadow" onClose={close}><button id="in">in</button></Modal>}</Opener>;
+}
+
+/** The first copy's half of #Copies; tests/browser/second.tsx adds a modal from a second copy. */
+function Copies() {
+  return <main><Opener label="a">{(open, close) => <Modal open={open} title="A" onClose={close}><button id="in-a">in A</button></Modal>}</Opener></main>;
+}
+
+const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects, Susp, Live, Iframe, Big, Copies };
+const name = location.hash.slice(1);
+const Scene = scenes[name];
 if (Scene) createRoot(document.getElementById('root')!).render(<React.StrictMode><Scene /></React.StrictMode>);
+if (name === 'InShadow') {
+  const shadow = document.getElementById('root')!.attachShadow({ mode: 'open' });
+  const mount = document.createElement('div');
+  shadow.appendChild(mount);
+  document.body.insertAdjacentHTML('beforeend', '<button id="outside">outside</button>');
+  createRoot(mount).render(<React.StrictMode><InShadow /></React.StrictMode>);
+}
