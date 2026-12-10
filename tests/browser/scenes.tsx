@@ -190,7 +190,13 @@ function Autofocus() {
   </Modal>}</Opener>;
 }
 
-const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects, Susp, Live, Iframe, Big, Copies, Hiding, Deep, Autofocus };
+/** A page taller than the window, with a modal in a wrapper the tests hide and show. */
+function Tall() {
+  return <div><button id="page">page</button><div style={{ height: 3000 }} />
+    <div id="wrap"><Opener label="tall">{(open, close) => <Modal open={open} title="Tall" onClose={close}><button id="in-tall">in</button></Modal>}</Opener></div></div>;
+}
+
+const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects, Susp, Live, Iframe, Big, Copies, Hiding, Deep, Autofocus, Tall };
 const name = location.hash.slice(1);
 const Scene = scenes[name];
 if (Scene) createRoot(document.getElementById('root')!).render(<React.StrictMode><Scene /></React.StrictMode>);
