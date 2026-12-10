@@ -368,14 +368,19 @@ export function useDialog(open: boolean, onClose: () => void, ref: React.RefObje
       const a = deepActive();
       entry.last = a instanceof HTMLIFrameElement && within(el, a) ? a : null;
     };
-    // An overlay that CSS hides (a media query, a stylesheet, Suspense's display: none) or shows again resizes to or from 0x0.
-    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (top() !== S.lastTop) scheduleRecompute(); }) : null;
+    // An overlay that CSS hides (a media query, a stylesheet, Suspense's display: none) or shows again resizes to or from
+    // 0x0. Handled in the next frame: the scroll lock resizes the overlay again, which inside this callback is a loop.
+    let frame = 0;
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+      frame ||= requestAnimationFrame(() => { frame = 0; if (top() !== S.lastTop) recompute(); });
+    }) : null;
     entry.stop = () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', check, true);
       document.removeEventListener('focusin', onFocusIn, true);
       window.removeEventListener('blur', onWindowBlur);
       resize?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
     };
     S.records.set(el, opening);
     S.stack.push(entry);

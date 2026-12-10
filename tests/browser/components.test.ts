@@ -26,8 +26,8 @@ after(async () => {
 });
 
 /** A page that records errors and blocks every request that leaves 127.0.0.1; `init` runs before the page's scripts. */
-async function openPage(init?: () => void) {
-  const p = await browser.newPage();
+async function openPage(init?: () => void, from = browser) {
+  const p = await from.newPage();
   p.setDefaultTimeout(5000);
   p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
   p.on('pageerror', (e) => errors.push(String(e)));
@@ -39,10 +39,10 @@ async function openPage(init?: () => void) {
   if (init) await p.addInitScript(init);
   return p;
 }
-/** Runs `body` on a page of its own, made with `init`. */
-async function onOwnPage(init: () => void, body: () => Promise<void>) {
+/** Runs `body` on a page of its own, made with `init` (in `from`, a browser of its own). */
+async function onOwnPage(init: () => void, body: () => Promise<void>, from = browser) {
   const main = page;
-  page = await openPage(init);
+  page = await openPage(init, from);
   try { await body(); } finally { await page.close(); page = main; }
 }
 async function scene(name: string, ready = '#root > *') {
@@ -50,7 +50,8 @@ async function scene(name: string, ready = '#root > *') {
   await page.goto(`${url}#${name}`);
   await page.waitForSelector(ready);
 }
-const settle = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0))));
+/** Waits two frames: a modal that hides or shows by resizing is handled in the frame after the resize. */
+const settle = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 0)))));
 /** The focused element's id (looking into shadow roots), else its aria-label, else its tag. */
 const active = () => page.evaluate(() => {
   let a = document.activeElement;
@@ -510,4 +511,43 @@ test('An autofocus field in the modal\'s HTML gets focus', async () => {
   await scene('Autofocus');
   await page.click('#open-af');
   assert.equal(await active(), 'a2');
+});
+
+test('With real scrollbars, showing a modal again raises no error, and the lock keeps the page where it was', async () => {
+  const withBars = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  try {
+    await onOwnPage(() => {
+      const w = window as unknown as { winErrors: string[] };
+      w.winErrors = [];
+      window.addEventListener('error', (e) => w.winErrors.push(e.message));
+    }, async () => {
+      await scene('Tall');
+      const width = () => page.evaluate(() => document.getElementById('page')!.getBoundingClientRect().width);
+      const bar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+      assert.ok(bar > 0, 'the page has a scrollbar');
+      const before = await width();
+      await page.click('#open-tall');
+      const pad = () => page.evaluate(() => getComputedStyle(document.body).paddingRight);
+      assert.equal(await pad(), `${bar}px`);
+      assert.equal(await width(), before, 'the padding takes the scrollbar\'s place');
+      const wrap = (display: string) => page.evaluate((d) => document.getElementById('wrap')!.style.setProperty('display', d, 'important'), display);
+      for (let i = 0; i < 3; i++) {
+        await wrap('none');
+        await settle();
+        assert.equal(await page.evaluate(() => document.documentElement.style.overflow), '');
+        await wrap('block');
+        await settle();
+        assert.equal(await page.evaluate(() => document.documentElement.style.overflow), 'hidden');
+      }
+      assert.deepEqual(await page.evaluate(() => (window as unknown as { winErrors: string[] }).winErrors), []);
+      await page.keyboard.press('Escape');
+      await page.addStyleTag({ content: 'html{scrollbar-gutter:stable}' });
+      await page.click('#open-tall');
+      assert.equal(await pad(), '0px', 'scrollbar-gutter: stable needs no padding');
+      assert.equal(await width(), before);
+      await page.keyboard.press('Escape');
+    }, withBars);
+  } finally {
+    await withBars.close();
+  }
 });
