@@ -216,9 +216,8 @@ function scheduleRecompute() {
 function recompute() {
   S.scheduled = false;
   if (S.observer) onRecords(S.observer.takeRecords(), false); // the app's own inert changes first
-  // A dialog whose DOM was removed without React unmounting it (body.innerHTML = '') is dropped.
-  for (const e of S.stack) if (!e.overlay.isConnected) e.stop?.();
-  S.stack = S.stack.filter((e) => e.overlay.isConnected);
+  // A dialog taken out of the page without React unmounting it stays in the stack, skipped by top(), until React
+  // unmounts it: put back, it is the top again.
   S.stack.sort((a, b) => a.order - b.order);
   S.stack.forEach((e, i) => { if (e.overlay.style.getPropertyValue('--om-depth') !== String(i)) e.overlay.style.setProperty('--om-depth', String(i)); });
   const t = top();

@@ -196,10 +196,20 @@ function Tall() {
     <div id="wrap"><Opener label="tall">{(open, close) => <Modal open={open} title="Tall" onClose={close}><button id="in-tall">in</button></Modal>}</Opener></div></div>;
 }
 
-const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects, Susp, Live, Iframe, Big, Copies, Hiding, Deep, Autofocus, Tall };
+/** A modal in a wrapper the tests take out of the page and put back. */
+function Detach() {
+  return <div><button id="page">page</button>
+    <div id="host"><Opener label="host">{(open, close) => <Modal open={open} title="Host" onClose={close}><button id="in-host">in</button></Modal>}</Opener></div></div>;
+}
+
+const scenes: Record<string, () => React.ReactElement> = { Tab, Order, Stack, Inert, Siblings, Toasts, Return, Selects, Susp, Live, Iframe, Big, Copies, Hiding, Deep, Autofocus, Tall, Detach };
 const name = location.hash.slice(1);
 const Scene = scenes[name];
-if (Scene) createRoot(document.getElementById('root')!).render(<React.StrictMode><Scene /></React.StrictMode>);
+if (Scene) {
+  const root = createRoot(document.getElementById('root')!);
+  root.render(<React.StrictMode><Scene /></React.StrictMode>);
+  hooks.unmount = () => root.unmount();
+}
 if (name === 'InShadow') {
   const shadow = document.getElementById('root')!.attachShadow({ mode: 'open' });
   const mount = document.createElement('div');

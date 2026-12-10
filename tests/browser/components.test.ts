@@ -491,20 +491,42 @@ test('Focus the app moves behind an open modal comes back into it', async () => 
   assert.equal(await active(), 'field');
 });
 
-test('Removing the page under an open modal (body.innerHTML) leaves nothing running', async () => {
+test('A modal whose page is removed (body.innerHTML) lets the page go, and stops when React unmounts it', async () => {
   await scene('Inert');
   await page.click('#open-inert');
   await page.evaluate(() => { document.body.innerHTML = '<button id="fresh">fresh</button>'; });
   await settle();
+  assert.deepEqual(await shared(), { stack: 1, observer: true }, 'kept until React unmounts it: it may be put back');
+  assert.equal(await page.evaluate(() => document.documentElement.style.overflow), '');
+  await page.click('#fresh');
+  assert.equal(await active(), 'fresh');
+  await call('unmount', null);
   assert.deepEqual(await shared(), { stack: 0, observer: false });
   const cdp = await page.context().newCDPSession(page);
   const { result } = await cdp.send('Runtime.evaluate', { expression: 'document' });
   const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId! });
   await cdp.detach();
   assert.deepEqual(listeners.filter((l) => ['keydown', 'pointerdown', 'focusin'].includes(l.type)).map((l) => l.type), []);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('[inert]').length), 0);
+});
+
+test('A modal taken out of the page and put back works again', async () => {
+  await scene('Detach');
+  await page.click('#open-host');
+  await page.evaluate(() => { const h = document.getElementById('host')!; (window as unknown as { held: Element }).held = h; h.remove(); });
+  await settle();
+  assert.equal(await inert('#page'), false, 'while it is out, the page works');
   assert.equal(await page.evaluate(() => document.documentElement.style.overflow), '');
-  await page.click('#fresh');
-  assert.equal(await active(), 'fresh');
+  await page.click('#page');
+  assert.equal(await active(), 'page');
+  await page.evaluate(() => { document.getElementById('root')!.firstElementChild!.appendChild((window as unknown as { held: Element }).held); });
+  await settle();
+  assert.equal(await inert('#page'), true);
+  assert.equal(await page.evaluate(() => document.documentElement.style.overflow), 'hidden');
+  assert.equal(await active(), 'in-host', 'focus is back in the modal');
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await titles(), [], 'Esc closes it');
+  assert.equal(await inert('#page'), false);
 });
 
 test('An autofocus field in the modal\'s HTML gets focus', async () => {
