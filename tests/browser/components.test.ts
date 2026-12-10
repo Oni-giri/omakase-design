@@ -551,3 +551,11 @@ test('With real scrollbars, showing a modal again raises no error, and the lock 
     await withBars.close();
   }
 });
+
+test('Inert the app sets and clears in one go is set again', async () => {
+  await scene('Inert');
+  await page.click('#open-inert');
+  await page.evaluate(() => { const m = document.getElementById('main')!; m.inert = true; m.inert = false; });
+  await settle();
+  assert.equal(await inert('#main'), true);
+});
