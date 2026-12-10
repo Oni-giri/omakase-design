@@ -12,6 +12,8 @@ Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, co
 g.window = dom.window;
 g.document = dom.window.document;
 g.IS_REACT_ACT_ENVIRONMENT = true;
+// jsdom has no layout: treat every element as rendered (the browser tests cover hiding).
+dom.window.Element.prototype.checkVisibility ??= () => true;
 
 // Console errors and warnings (React reports its warnings through these), read by takeConsole() in tests/console.ts.
 const logged: string[] = [];

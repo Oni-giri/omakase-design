@@ -17,15 +17,7 @@ before(async () => {
   } catch (e) {
     throw new Error(`No Chromium for playwright-core. Install it once with: npx playwright-core install chromium\n${String(e)}`);
   }
-  page = await browser.newPage();
-  page.setDefaultTimeout(5000);
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.route('**/*', (route) => {
-    if (route.request().url().startsWith(url)) return route.continue();
-    outside.push(route.request().url());
-    return route.abort();
-  });
+  page = await openPage();
 });
 after(async () => {
   await browser?.close();
@@ -33,6 +25,26 @@ after(async () => {
   assert.deepEqual(errors, [], 'the page logged errors or warnings');
 });
 
+/** A page that records errors and blocks every request that leaves 127.0.0.1; `init` runs before the page's scripts. */
+async function openPage(init?: () => void) {
+  const p = await browser.newPage();
+  p.setDefaultTimeout(5000);
+  p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
+  p.on('pageerror', (e) => errors.push(String(e)));
+  await p.route('**/*', (route) => {
+    if (route.request().url().startsWith(url!)) return route.continue();
+    outside.push(route.request().url());
+    return route.abort();
+  });
+  if (init) await p.addInitScript(init);
+  return p;
+}
+/** Runs `body` on a page of its own, made with `init`. */
+async function onOwnPage(init: () => void, body: () => Promise<void>) {
+  const main = page;
+  page = await openPage(init);
+  try { await body(); } finally { await page.close(); page = main; }
+}
 async function scene(name: string, ready = '#root > *') {
   await page.goto('about:blank');
   await page.goto(`${url}#${name}`);
@@ -352,4 +364,147 @@ test('Changes inside a live region cost no recompute, even on a large page', asy
   await page.evaluate(() => { for (let i = 0; i < 50; i++) document.body.appendChild(document.createElement('div')).className = 'late'; });
   await settle();
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.late')].every((e) => e.hasAttribute('inert'))), true, 'new content is still made inert');
+});
+
+const shared = () => page.evaluate(() => {
+  const s = (globalThis as unknown as Record<symbol, { stack: unknown[]; observer: unknown }>)[Symbol.for('omakase.dialogs.v1')]!;
+  return { stack: s.stack.length, observer: !!s.observer };
+});
+
+test('A modal hidden by a media query or a closed <details> lets the page go, and takes focus back when it shows', async () => {
+  await scene('Hiding');
+  await page.click('#open-side');
+  assert.equal(await active(), 'in-side');
+  await page.setViewportSize({ width: 600, height: 720 });
+  await settle();
+  assert.equal(await inert('#page'), false, 'a media query hid the modal: the page works');
+  assert.equal(await page.evaluate(() => document.documentElement.style.overflow), '');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await settle();
+  assert.equal(await inert('#page'), true);
+  assert.equal(await active(), 'in-side', 'focus is back in the modal');
+  await page.keyboard.press('Escape');
+  await page.click('#open-det');
+  await page.evaluate(() => { (document.getElementById('det') as HTMLDetailsElement).open = false; });
+  await page.keyboard.press('Escape'); // no resize: the next key notices the modal is gone
+  assert.equal(await inert('#page'), false);
+  await page.click('#page');
+  assert.equal(await active(), 'page');
+  await page.evaluate(() => { (document.getElementById('det') as HTMLDetailsElement).open = true; });
+  await page.keyboard.press('Shift');
+  assert.equal(await inert('#page'), true);
+  assert.equal(await active(), 'in-det');
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await titles(), []);
+});
+
+test('Without checkVisibility (Safari before 17.4) a hidden modal still lets the page go', async () => {
+  await onOwnPage(() => { delete (Element.prototype as Partial<Element>).checkVisibility; }, async () => {
+    await scene('Hiding');
+    assert.equal(await page.evaluate(() => typeof Element.prototype.checkVisibility), 'undefined');
+    await page.click('#open-side');
+    assert.equal(await active(), 'in-side');
+    assert.equal(await inert('#page'), true);
+    await page.evaluate(() => document.getElementById('side')!.style.setProperty('display', 'none', 'important'));
+    await settle();
+    assert.equal(await inert('#page'), false);
+    await page.evaluate(() => document.getElementById('side')!.style.removeProperty('display'));
+    await settle();
+    assert.equal(await active(), 'in-side');
+  });
+});
+
+test('Toasts stay above twelve stacked dialogs, also with --om-overlay-z', async () => {
+  for (const z of ['', '500']) {
+    await scene('Deep');
+    if (z) await page.evaluate((v) => document.documentElement.style.setProperty('--om-overlay-z', v), z);
+    for (let n = 1; n <= 12; n++) await page.click(`#open-${n}`);
+    assert.deepEqual((await titles()).length, 12);
+    const hit = await page.evaluate(() => {
+      const b = document.querySelector('.om-toast-act')!.getBoundingClientRect();
+      return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className;
+    });
+    assert.equal(hit, 'om-toast-act', `the toast's Undo is on top (--om-overlay-z ${z || 'default'})`);
+  }
+});
+
+test('App code that keeps clearing inert ends up owning it, without a loop', async () => {
+  await scene('Inert');
+  await page.click('#open-inert');
+  const r = await page.evaluate(async () => {
+    const el = document.getElementById('appctl')!;
+    let n = 0;
+    new MutationObserver(() => { if (el.hasAttribute('inert') && n < 1000) { n++; el.removeAttribute('inert'); } }).observe(el, { attributes: true, attributeFilter: ['inert'] });
+    el.removeAttribute('inert');
+    await new Promise((done) => setTimeout(done, 50));
+    return { removals: n, inert: el.hasAttribute('inert') };
+  });
+  assert.ok(r.removals <= 1, `set again once at most (${r.removals} removals)`);
+  assert.equal(r.inert, false, 'the element is the app\'s now');
+  assert.equal(await inert('#main'), true, 'the rest of the page is still inert');
+});
+
+test('The shared state takes an object made by an older copy with fewer fields', async () => {
+  await onOwnPage(() => {
+    (globalThis as unknown as Record<symbol, unknown>)[Symbol.for('omakase.dialogs.v1')] = { stack: [], ours: new Set(), opened: 0, scheduled: false, observer: null, scroll: null };
+  }, async () => {
+    await scene('Copies');
+    await page.click('#open-a');
+    await call('openB', null);
+    assert.equal(await inert('#in-a'), true, 'both copies use the older object');
+    await page.keyboard.press('Escape');
+    assert.equal(await active(), 'in-a');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.querySelectorAll('[inert]').length), 0);
+  });
+});
+
+test('Style and class changes on html and body cost nothing while a modal is open', async () => {
+  await scene('Big');
+  await page.click('#open-big');
+  const ms = await page.evaluate(async () => {
+    const t = performance.now();
+    for (let i = 0; i < 50; i++) {
+      document.body.classList.toggle('x');
+      document.documentElement.style.setProperty('--x', String(i));
+      await Promise.resolve(); await Promise.resolve();
+    }
+    return (performance.now() - t) / 50;
+  });
+  assert.ok(ms < 1, `${ms.toFixed(2)} ms per change`);
+});
+
+test('Focus the app moves behind an open modal comes back into it', async () => {
+  await scene('Inert');
+  await page.click('#open-inert');
+  await page.evaluate(() => {
+    const late = document.body.appendChild(document.createElement('button'));
+    late.id = 'late-focus';
+    late.focus();
+  });
+  await settle();
+  assert.equal(await inert('#late-focus'), true);
+  assert.equal(await active(), 'field');
+});
+
+test('Removing the page under an open modal (body.innerHTML) leaves nothing running', async () => {
+  await scene('Inert');
+  await page.click('#open-inert');
+  await page.evaluate(() => { document.body.innerHTML = '<button id="fresh">fresh</button>'; });
+  await settle();
+  assert.deepEqual(await shared(), { stack: 0, observer: false });
+  const cdp = await page.context().newCDPSession(page);
+  const { result } = await cdp.send('Runtime.evaluate', { expression: 'document' });
+  const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId! });
+  await cdp.detach();
+  assert.deepEqual(listeners.filter((l) => ['keydown', 'pointerdown', 'focusin'].includes(l.type)).map((l) => l.type), []);
+  assert.equal(await page.evaluate(() => document.documentElement.style.overflow), '');
+  await page.click('#fresh');
+  assert.equal(await active(), 'fresh');
+});
+
+test('An autofocus field in the modal\'s HTML gets focus', async () => {
+  await scene('Autofocus');
+  await page.click('#open-af');
+  assert.equal(await active(), 'a2');
 });
