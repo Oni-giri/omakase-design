@@ -9,8 +9,8 @@ Dark theme, comfortable density, label shapes so meaning never rests on colour a
 ## v0.3.0 (done)
 Self-hosted fonts, router-friendly links (`OmakaseLinkProvider`), status tabs as links with icons, focus handling in pop-ups, the select arrow fix, React 19 and repo checks (type check and tests), from the Act-CI React move.
 
-## v0.4.0 (next release)
-Spacing and borders by role, one text edge, list rows and test steps, pressed and disabled states, a spacing rule in the style check. From the Ajimi audit.
+## v0.4.0 (now)
+Spacing, borders and type by role, one drawing per status, one icon set, list rows and test steps, pressed and disabled states, two new rules in the style check, and the audit prompt. From the Ajimi audit.
 
 ## v0.4.x: covering more of a typical web app
 - Components: date picker, combobox with search, pagination, file drop zone, tooltip (for non-essential hints only), toggle group, tree list, diff viewer.

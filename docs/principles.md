@@ -5,10 +5,10 @@
 ## Principles
 
 1. **Light canvas, colour at the corners.** The page is `canvas` (#F7F8FC) with four soft radial blooms in the corners: `bloom-sky` top-left, `bloom-pink` top-right, `bloom-sun` bottom-right, `bloom-mint` bottom-left, at 38 to 50% alpha (class `om-canvas`). Content always sits on crisp white `surface` cards. No texture of any kind: no grain, dots, grids or topographic lines.
-2. **Drawn glyphs, not pills.** Status is a 14px circle that fills as work moves forward, followed by plain text (`om-st`). Kinds and labels are a 16×5 colour bar plus text (`om-mark`). Counts and proportions are ratio bars (`om-ratio`). If you are about to draw a rounded box with text in it, use one of these instead.
+2. **Drawn glyphs, not pills.** Status is a 14px circle that fills as work moves forward, followed by plain text (`om-st`). One drawing has one meaning: a question mark asks you, a cross failed, an arrow goes back. A type (bug, feature) is a plain word. Counts and proportions are ratio bars (`om-ratio`). If you are about to draw a rounded box with text in it, use one of these instead.
 3. **Ratio bars scale.** A 6px bar shows proportions (passed vs failed, public vs sealed, done vs left) and works the same for 3 or 300 items. The numbers follow in plain text.
 4. **One accent.** Ultramarine `accent` (#3B5BFD) for the primary action, focus, selection and progress. Everything else is ink on white. Green `success` is reserved for Accept, rose for failure and urgent.
-5. **Colour lives in small marks, and never alone.** Status glyphs, label bars, project squares, role glyphs. Text stays ink. No tinted row backgrounds per status, no coloured cards. Every colour that carries meaning comes with a shape or a word: glyphs differ in fill, label bars in shape, ratio bars carry their numbers in text.
+5. **Colour is for status, and never alone.** Status glyphs, ratio bars, the sealed hatch and the project squares have colour. Icons and text are ink. No tinted row backgrounds per status, no coloured cards. Every colour that carries meaning comes with a shape or a word: glyphs differ in drawing, ratio bars carry their numbers in text.
 6. **Centered, never sideways.** Pop-ups open centered over a scrim. No side sheets or drawers.
 7. **Glass only for chrome.** The sidebar, properties rail and phone dock are 58% white with a 16px blur over the blooms. Cards are never glass.
 8. **Not grey.** Avoid large grey fills: strips, tab bars and footers are white or `surface-sunken` at most; hover is a faint blue wash (`accent-wash`), not grey.
@@ -21,17 +21,24 @@
 - Accent: `accent` fills, `accent-strong` for links and accent text, `accent-tint` and `accent-wash` for selection and hover.
 - Status: `status-spec` (slate, dashed), `status-open`, `status-progress` (blue), `status-review` (amber), `status-returned` (rose), `status-done` (emerald). Progress and returned differ in lightness as well as hue.
 - Data: `ratio-pass`, `ratio-fail`, `ratio-sealed` hatched with `ratio-sealed-light`, on `ratio-track`.
-- Labels: `label-bug`, `label-feature`, `label-perf`, `label-security`; chore uses `mark-advisory`.
+- Status glyphs also use `accent` (needs you). `label-*` and `role-*` are old colours, kept so older apps don’t break.
 - Projects get a bright 8px square: `project-sky`, `project-pink`, `project-amber`.
 - There are no dark surfaces. Toasts and the bulk-action bar are white (`toast`) and float on `shadow-toast`.
 
 ## Type
 
-Inter for everything, JetBrains Mono for machine things (IDs, agent names, branches, commits, paths, diffs, keyboard keys). Both ship with the CSS (`fonts/`, variable WOFF2), so no page contacts a font service.
+Three sizes, two weights, one typeface. If two texts look different, there is a reason you can name.
 
-- Page title 20px semibold (22px on detail pages), section 15px, card title 14px, body 13.5px, small 12.5px, caption 12px, overline 11.5px uppercase.
-- Weights: 400 and 500 for text, 600 for titles. Tight tracking (−0.01 to −0.02em) only on titles 20px and up.
-- Numbers in tables and bars use tabular figures.
+| Size | For | Dense | Comfortable |
+| --- | --- | --- | --- |
+| `text-l` | the name of the page, a big number | 20/28 | 28/36 |
+| `text-m` | everything you read | 14/20 | 16/24 |
+| `text-s` | what you glance at (column names, counts, hints, types) and code | 12/16 | 14/20 |
+
+- **400 to read, 600 to find.** 600 is for titles, row titles, buttons, names and the current item. Nothing else is bold, and there is no 500.
+- **Inter for people, JetBrains Mono for code.** Mono is for real code only: code, commits, branches, paths, commands, keys. Issue numbers and agents are names, so they are set in Inter (`om-id` for numbers).
+- Numbers that line up use tabular figures. Only titles are set tighter (−0.015em).
+- Both typefaces ship with the CSS (`fonts/`, variable WOFF2), so no page contacts a font service.
 
 ## Space, radius, depth
 
@@ -70,25 +77,25 @@ Inside a card, a full-width line starts a new section, and a short line, startin
 ## Themes and density
 
 - **Light** is the default. **Dark** is graphite: a neutral near-black with no colour cast (`canvas` #0F1012, cards #18191C), surfaces separated by hairlines more than by shade, with the same rules: one ultramarine accent, colour only in small marks, the four blooms reduced to faint glows. Every text token passes 4.5:1 in both themes.
-- **Dense** (default) for tools people use all day: 13.5px text, 44px rows. **Comfortable** (`om-comfy`) for consumer-facing and public pages: 15px text, 56px rows, larger titles and buttons. It changes the five role tokens (`space-inset`, `space-page`, `size-control`, `size-control-sm`, `size-row`), so anything built on them follows.
+- **Dense** (default) for tools people use all day: 14px text, 44px rows. **Comfortable** (`om-comfy`) for consumer-facing and public pages: 16px text, 56px rows, larger titles and buttons. It changes the role tokens (`text-*`, `space-inset`, `space-page`, `size-*`), so anything built on them follows.
 
 ## Layout
 
 - Desktop: a 220px glass sidebar (logo, main pages, projects, saved views, workspace settings at the bottom), a flexible main column, and on detail pages a 300px glass properties rail on the right.
 - Lists: a "Needs you" row of cards on top (with an Activity switch), then one card holding status tabs, a filter bar and the table, ending in a strip of keyboard shortcuts.
 - Detail pages: breadcrumb, title, status line, an action bar for the current state, then cards stacked by importance.
-- Phone: one column, 16px cards, a large 30px title, actions docked at the bottom in a glass bar, a four-item tab bar.
+- Phone: one column, 16px cards, a `text-l` title, actions docked at the bottom in a glass bar, a four-item tab bar.
 
 ## Iconography
 
-Single-weight stroke icons on a 16px grid, 1.5px stroke, round joins, drawn in `ink` (or the role colour for role glyphs). They sit 16px in navigation and 14px inline. Status, priority and marks are drawn in CSS, not icons. No emoji anywhere. The SVGs are in `icons/`; the example logo is in `logos/`.
+One set of stroke icons: a 16px grid, a 1.5px line, round joins, always shown at 16px, in the colour of the text around them (`ink-muted` for roles). At another size the line would be thicker or thinner than the rest. An icon says what something is with its shape; colour is kept for status. Status, priority and marks are drawn in CSS, not icons. No emoji anywhere. The SVGs are in `icons/`; the example logo is in `logos/`.
 
 ## Voice
 
 - Plain, short sentences in sentence case. Say what will happen and who it goes to: "Send back for round 4", "This is a problem with the tests, so it comes to you."
 - Name things by behaviour, not mechanism. Errors give the cause in one bold line, then the next action.
 - Buttons start with a verb. Empty states are one calm sentence ("Nothing waiting on you. The agents are working on the rest.").
-- Agent names in mono, lowercase (impl-claude, reviewer-opus).
+- Agent names in lowercase, as they are (impl-claude, reviewer-opus).
 
 ## Motion
 

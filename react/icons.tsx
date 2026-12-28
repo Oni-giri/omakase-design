@@ -27,17 +27,23 @@ export function IconPipeline({ size = 16, className }: IconProps): React.JSX.Ele
   return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><circle cx="3.5" cy="8" r="1.75"/><circle cx="12.5" cy="4" r="1.75"/><circle cx="12.5" cy="12" r="1.75"/><path d="M5.25 8h2.5M7.75 8c1.5 0 1.5-4 3-4M7.75 8c1.5 0 1.5 4 3 4"/></svg>;
 }
 export function IconRoleAuthor({ size = 16, className }: IconProps): React.JSX.Element {
-  return <svg width={size} height={size} viewBox="0 0 14 14" fill="none" stroke="#EC4899" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><path d="M2.5 11.5l.8-2.8 6-6 2 2-6 6z"/></svg>;
+  return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><path d="M3 13l.9-3.2 6.9-6.9 2.3 2.3-6.9 6.9z"/></svg>;
 }
 export function IconRoleImplementer({ size = 16, className }: IconProps): React.JSX.Element {
-  return <svg width={size} height={size} viewBox="0 0 14 14" fill="none" stroke="#3B82F6" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><path d="M5 3.5L1.8 7 5 10.5M9 3.5L12.2 7 9 10.5"/></svg>;
+  return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><path d="M5.7 4L2 8l3.7 4M10.3 4L14 8l-3.7 4"/></svg>;
 }
 export function IconRoleReviewer({ size = 16, className }: IconProps): React.JSX.Element {
-  return <svg width={size} height={size} viewBox="0 0 14 14" fill="none" stroke="#14B8A6" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><path d="M1.5 7s2-3.6 5.5-3.6S12.5 7 12.5 7 10.5 10.6 7 10.6 1.5 7 1.5 7z"/><circle cx="7" cy="7" r="1.6"/></svg>;
+  return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><path d="M1.7 8S4 3.9 8 3.9 14.3 8 14.3 8 12 12.1 8 12.1 1.7 8 1.7 8z"/><circle cx="8" cy="8" r="1.9"/></svg>;
+}
+export function IconRun({ size = 16, className }: IconProps): React.JSX.Element {
+  return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><path d="M5 3.2l7.2 4.8L5 12.8z"/></svg>;
 }
 export function IconSearch({ size = 16, className }: IconProps): React.JSX.Element {
   return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>;
 }
 export function IconShieldCheck({ size = 16, className }: IconProps): React.JSX.Element {
   return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><path d="M8 1.8l5.2 2v4.1c0 3-2.2 5.3-5.2 6.3-3-1-5.2-3.3-5.2-6.3V3.8z"/><path d="M5.6 8l1.7 1.7 3.2-3.4"/></svg>;
+}
+export function IconUser({ size = 16, className }: IconProps): React.JSX.Element {
+  return <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={['om-ic', className].filter(Boolean).join(' ')}><circle cx="8" cy="5.4" r="2.6"/><path d="M3.2 13.4c.5-2.6 2.3-4 4.8-4s4.3 1.4 4.8 4"/></svg>;
 }

@@ -32,13 +32,13 @@ const markClass: Record<MarkKind, string> = { all: 'om-m-all', sealed: 'om-m-sea
 export type MarkShape = 'solid' | 'split' | 'dots' | 'hollow' | 'short';
 export interface MarkProps {
   kind?: MarkKind;
-  /** Any CSS colour for a custom label. Pair it with a `shape`, so labels differ by more than hue. */
+  /** Old: a bar in a custom colour. Kept so older apps don't break; write the word on its own instead. */
   color?: string;
-  /** Bar shape. Built-in labels already have one (bug solid, feature split, perf dots, security short, chore hollow). */
+  /** Old: the shape of a bar in a custom colour. */
   shape?: MarkShape;
   children: React.ReactNode;
 }
-/** A 16x5 bar plus plain text. Use it wherever you would reach for a tag, badge or pill. Max 8 label kinds per app. */ // omakase-ignore: names what it replaces
+/** A type (bug, feature) as a plain word; who can see something, or how severe it is, as a 16x5 bar plus the words. Use it wherever you would reach for a tag, badge or pill. */ // omakase-ignore: names what it replaces
 export function Mark({ kind = 'all', color, shape, children }: MarkProps) {
   return <span className={cx('om-mark', markClass[kind], shape && shape !== 'solid' && `om-mk-${shape}`)} style={color ? ({ '--m': color } as React.CSSProperties) : undefined}>{children}</span>;
 }
@@ -83,7 +83,7 @@ export function Sparkline({ values, width = 96, height = 24, label }: { values: 
 export function SearchField({ placeholder, value, onChange, shortcut = '/' }: { placeholder: string; value?: string; onChange?: (v: string) => void; shortcut?: string }) {
   return (
     <label className="om-search">
-      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" style={{ color: 'var(--ink-subtle)' }}><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
+      <svg className="om-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ color: 'var(--ink-subtle)' }}><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
       <input type="search" placeholder={placeholder} value={value} onChange={(e) => onChange?.(e.target.value)} aria-label={placeholder} />
       {shortcut && <kbd className="om-kbd">{shortcut}</kbd>}
     </label>

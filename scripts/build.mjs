@@ -22,7 +22,7 @@ const banner = '/* Omakase — generated from tokens/tokens.json by scripts/buil
 const lines = [];
 lines.push(':root {');
 for (const c of t.color.tokens) lines.push(`  --${cssName(c.name)}: ${val(c)};`);
-for (const fam of ['spacing', 'radius', 'shadow', 'blur']) for (const x of t[fam].tokens) lines.push(`  --${cssName(x.name)}: ${val(x)};`);
+for (const fam of ['text', 'spacing', 'radius', 'shadow', 'blur']) for (const x of t[fam].tokens) lines.push(`  --${cssName(x.name)}: ${val(x)};`);
 for (const [k, v] of Object.entries(t.type.families)) lines.push(`  --font-${k}: ${v};`);
 lines.push('}');
 // Further themes: overrides only. data-theme="dark" forces it; data-theme="auto" follows the OS.

@@ -1,6 +1,6 @@
 ---
 name: omakase
-description: Use for any web UI work in this project (new pages, components, restyling, reviewing UI). Installs the Omakase design system (light, quiet, drawn glyphs and ratio bars, never pills) from github.com/Oni-giri/omakase-design and follows its rules.
+description: Use for any web UI work in this project (new pages, components, restyling, reviewing or auditing UI). Installs the Omakase design system (light, quiet, drawn glyphs and ratio bars, never pills) from github.com/Oni-giri/omakase-design and follows its rules.
 ---
 
 # Omakase
@@ -49,5 +49,6 @@ Prefer existing components. If something is missing, build it from the same toke
 
 1. Run `node omakase/scripts/check.mjs src` (or the folders that hold UI code). Fix every hit, or mark a line that is genuinely fine with an `omakase-ignore` comment and say why.
 2. Go through the checklist in section 7 of `omakase/AGENTS.md`, including the dark-theme look if the app offers it.
-3. If you can run the app and take a screenshot, compare it with `omakase/docs/screenshots/`.
-4. In your summary, list anything where a request forced you to break a rule, and which rule.
+3. For a new screen, a redesign, or when the user asks for an audit or a design review, follow `omakase/docs/audit.md`. It measures the rendered screens and says what to fix and what to ask first.
+4. If you can run the app and take a screenshot, compare it with `omakase/docs/screenshots/`.
+5. In your summary, list anything where a request forced you to break a rule, and which rule.

@@ -50,7 +50,7 @@ export function Select({ className, style, wrapperClassName, ...p }: SelectProps
   return (
     <span className={cx('om-select', wrapperClassName)} style={outer} hidden={p.hidden}>
       <select className={cx('om-fld', className)} style={inner} {...p} />
-      <IconChevronDown size={14} />
+      <IconChevronDown />
     </span>
   );
 }
@@ -70,7 +70,7 @@ export function Switch({ checked, onChange, title, description, locked }: { chec
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
       <button type="button" role="switch" aria-checked={checked} aria-labelledby={id} aria-describedby={description ? `${id}-d` : undefined} disabled={locked} className={cx('om-switch', checked && 'om-switch-on')} onClick={() => onChange?.(!checked)} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-        <span id={id} style={{ fontSize: 13.5, fontWeight: 500 }}>{title}</span>
+        <span id={id} style={{ fontWeight: 600 }}>{title}</span>
         {description && <span id={`${id}-d`} className="om-hint">{description}</span>}
       </div>
       {locked && <span className="om-hint">Always on</span>}

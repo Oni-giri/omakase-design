@@ -28,6 +28,9 @@ const rules = [
     test: (l) => /<img[^>]+icons\/[a-z-]+\.svg/.test(l) },
   { id: 'emoji', msg: 'Emoji in UI. Use an icon from omakase/icons or plain text.',
     test: (l) => /\p{Extended_Pictographic}/u.test(l) },
+  { id: 'off-type', msg: 'A text size or weight outside the three sizes and two weights. Use var(--text-s), var(--text-m) or var(--text-l), and 400 or 600.',
+    test: (l) => [...l.matchAll(/\bfont-?[sS]ize["']?\s*:\s*["'`]?(\d+(?:\.\d+)?)(?:px|rem|em)?/g)].length > 0 || /\bfont-?[wW]eight["']?\s*:\s*["'`]?(?:[1235789]00|bold)\b/.test(l)
+      || /\btext-(?:\[\d[^\]]*\]|lg|2xl|3xl|4xl)(?![\w-])|\bfont-(?:medium|bold|extrabold|black|light)(?![\w-])/.test(l) },
   { id: 'off-scale', msg: 'Spacing between the steps. Use 4, 8, 12, 16, 24, 32 or 48 (together 8, side by side 16, separate 24), or a token.',
     test: (l) => {
       const ok = new Set([0, 1, 2, 4, 8, 12, 16, 24, 32, 48]);

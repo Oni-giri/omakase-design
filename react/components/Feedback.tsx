@@ -29,8 +29,10 @@ export function Modal({ open, title, onClose, footer, children, width = 560, ini
       <FocusGuard dialog={ref} at="start" />
       <div ref={ref} className="om-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} style={{ maxWidth: width }} onClick={stopClick}>
         <div className="om-modal-h">
-          <h2 id={titleId} style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ marginLeft: 'auto', border: 0, background: 'transparent', width: 36, height: 36, borderRadius: 8, cursor: 'pointer', color: 'var(--ink-muted)', fontSize: 18 }}>×</button>
+          <h2 id={titleId} className="om-card-t">{title}</h2>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ marginLeft: 'auto', border: 0, background: 'transparent', width: 36, height: 36, borderRadius: 8, cursor: 'pointer', color: 'var(--ink-muted)', display: 'grid', placeItems: 'center' }}>
+            <svg className="om-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+          </button>
         </div>
         <div ref={body} className="om-modal-b">{children}</div>
         {footer && <div className="om-modal-f">{footer}</div>}
@@ -73,7 +75,7 @@ export function BulkAction(props: React.ComponentProps<'button'>) {
 export function InlineAlert({ title, children, actions }: { title: React.ReactNode; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <div className="om-alert" role="alert">
-      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" style={{ flex: 'none', marginTop: 1, color: 'var(--text-danger)' }}><circle cx="8" cy="8" r="6" /><path d="M8 4.5v4M8 10.8v.4" /></svg>
+      <svg className="om-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ marginTop: 2, color: 'var(--text-danger)' }}><circle cx="8" cy="8" r="6" /><path d="M8 4.5v4M8 10.8v.4" /></svg>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <strong style={{ fontWeight: 600 }}>{title}</strong>
         {children && <span style={{ color: 'var(--ink-2)' }}>{children}</span>}
@@ -116,8 +118,8 @@ export function ActivityItem({ glyph, children, reference, time, unread }: { gly
   return (
     <li className="om-act">
       {glyph}<span style={{ flex: 1, minWidth: 0 }}>{children}</span>
-      {reference && <span className="om-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{reference}</span>}
-      <span style={{ fontSize: 12, color: 'var(--ink-subtle)', minWidth: 64, textAlign: 'right' }}>{time}</span>
+      {reference && <span className="om-id">{reference}</span>}
+      <span style={{ color: 'var(--ink-subtle)', minWidth: 72, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{time}</span>
       {unread ? <span className="om-unread" role="img" aria-label="Unread" /> : <span style={{ width: 8 }} />}
     </li>
   );

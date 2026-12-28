@@ -37,7 +37,7 @@ export function DetailPage() {
               <Prop k="Priority"><Priority level="urgent" showLabel /></Prop>
               <Prop k="Labels"><Mark kind="bug">bug</Mark></Prop>
               <Prop k="Milestone"><RatioBar width={40} segments={[{ value: 6, kind: 'pass' }]} total={11} label="M3 · Dec 12" /></Prop>
-              <Prop k="Implementer"><span className="om-mono">impl-claude</span></Prop>
+              <Prop k="Implementer">impl-claude</Prop>
             </div>
             <StatTile label="Blocking findings" value="5 → 2 → 0" detail="Comes back to you if they stop dropping." />
           </>
@@ -49,12 +49,12 @@ export function DetailPage() {
           title="Retry with backoff when RPC returns 429"
           actions={<Segmented label="View as" value={view} onChange={setView} options={[{ key: 'you', label: 'You' }, { key: 'impl', label: 'Implementer' }, { key: 'rev', label: 'Reviewer' }]} />}
         >
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, fontSize: 13, color: 'var(--ink-subtle)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, color: 'var(--ink-subtle)' }}>
             <StatusGlyph status="review">In review</StatusGlyph><Priority level="urgent" showLabel /><Mark kind="bug">bug</Mark><span>Round 3 of 6</span>
           </div>
         </PageHeader>
 
-        <Card title="Current round · Round 3" meta={<span className="om-mono" style={{ fontSize: 12.5 }}>impl-claude</span>} actions={<Button size="sm">View job #482</Button>}>
+        <Card title="Current round · Round 3" meta={<span className="om-hint">impl-claude</span>} actions={<Button size="sm">View job #482</Button>}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               <RatioBar segments={[{ value: 6, kind: 'pass' }]} label="Public 6 of 6" />
@@ -86,8 +86,8 @@ export function DetailPage() {
 
         <Card title="Activity" flush>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            <ActivityItem glyph={<StatusGlyph status="returned" />} reference="HLD-29" time="1 h ago" unread>CI job #481 failed 2 hidden tests; sent to the reviewer</ActivityItem>
-            <ActivityItem glyph={<StatusGlyph status="done" />} reference="CI" time="5 h ago"><span className="om-mono">umbrel-act</span> is back online</ActivityItem>
+            <ActivityItem glyph={<StatusGlyph status="failed" />} reference="HLD-29" time="1 h ago" unread>CI job #481 failed 2 hidden tests; sent to the reviewer</ActivityItem>
+            <ActivityItem glyph={<StatusGlyph status="done" />} reference="CI" time="5 h ago">umbrel-act is back online</ActivityItem>
           </ul>
         </Card>
 

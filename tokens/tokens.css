@@ -60,6 +60,12 @@
   --glass-line: rgba(15,23,42,0.07);
   --alert: #E11D48;
   --scrim: rgba(24,24,27,0.38);
+  --text-s: 12px;
+  --text-s-line: 16px;
+  --text-m: 14px;
+  --text-m-line: 20px;
+  --text-l: 20px;
+  --text-l-line: 28px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -232,16 +238,20 @@
     --shadow-ring: 0 0 0 1px #2E2F35;
   }
 }
-.om-text-large-title { font-family: var(--font-sans); font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
-.om-text-page-title-lg { font-family: var(--font-sans); font-size: 22px; line-height: 29px; font-weight: 600; letter-spacing: -0.015em; }
-.om-text-page-title { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; }
-.om-text-section-title { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 600; }
+.om-text-title { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
+.om-text-strong { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; }
+.om-text-text { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.om-text-small { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
+.om-text-code { font-family: var(--font-mono); font-size: 12px; line-height: 20px; font-weight: 400; }
+.om-text-large-title { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.om-text-page-title-lg { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
+.om-text-page-title { font-family: var(--font-sans); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.om-text-section-title { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; }
 .om-text-card-title { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; }
-.om-text-body { font-family: var(--font-sans); font-size: 13.5px; line-height: 21px; font-weight: 400; }
-.om-text-body-strong { font-family: var(--font-sans); font-size: 13.5px; line-height: 21px; font-weight: 500; }
-.om-text-small { font-family: var(--font-sans); font-size: 12.5px; line-height: 18px; font-weight: 400; }
+.om-text-body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.om-text-body-strong { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 600; }
 .om-text-caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
-.om-text-overline { font-family: var(--font-sans); font-size: 11.5px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; }
-.om-text-mono { font-family: var(--font-mono); font-size: 12.5px; line-height: 18px; font-weight: 400; }
-.om-text-mono-small { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 400; }
-.om-text-kbd { font-family: var(--font-mono); font-size: 11.5px; line-height: 16px; font-weight: 400; }
+.om-text-overline { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+.om-text-mono { font-family: var(--font-mono); font-size: 12px; line-height: 20px; font-weight: 400; }
+.om-text-mono-small { font-family: var(--font-mono); font-size: 12px; line-height: 20px; font-weight: 400; }
+.om-text-kbd { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 400; }

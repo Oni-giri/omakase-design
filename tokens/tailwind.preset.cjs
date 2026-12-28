@@ -131,18 +131,54 @@ module.exports = {
         ]
       },
       "fontSize": {
-        "large-title": [
-          "30px",
+        "title": [
+          "20px",
           {
-            "lineHeight": "36px",
-            "fontWeight": "700",
+            "lineHeight": "28px",
+            "fontWeight": "600",
+            "letterSpacing": "-0.015em"
+          }
+        ],
+        "strong": [
+          "14px",
+          {
+            "lineHeight": "20px",
+            "fontWeight": "600"
+          }
+        ],
+        "text": [
+          "14px",
+          {
+            "lineHeight": "20px",
+            "fontWeight": "400"
+          }
+        ],
+        "small": [
+          "12px",
+          {
+            "lineHeight": "16px",
+            "fontWeight": "400"
+          }
+        ],
+        "code": [
+          "12px",
+          {
+            "lineHeight": "20px",
+            "fontWeight": "400"
+          }
+        ],
+        "large-title": [
+          "20px",
+          {
+            "lineHeight": "28px",
+            "fontWeight": "600",
             "letterSpacing": "-0.02em"
           }
         ],
         "page-title-lg": [
-          "22px",
+          "20px",
           {
-            "lineHeight": "29px",
+            "lineHeight": "28px",
             "fontWeight": "600",
             "letterSpacing": "-0.015em"
           }
@@ -150,13 +186,13 @@ module.exports = {
         "page-title": [
           "20px",
           {
-            "lineHeight": "26px",
+            "lineHeight": "28px",
             "fontWeight": "600",
             "letterSpacing": "-0.01em"
           }
         ],
         "section-title": [
-          "15px",
+          "14px",
           {
             "lineHeight": "20px",
             "fontWeight": "600"
@@ -170,24 +206,17 @@ module.exports = {
           }
         ],
         "body": [
-          "13.5px",
+          "14px",
           {
-            "lineHeight": "21px",
+            "lineHeight": "20px",
             "fontWeight": "400"
           }
         ],
         "body-strong": [
-          "13.5px",
+          "14px",
           {
-            "lineHeight": "21px",
-            "fontWeight": "500"
-          }
-        ],
-        "small": [
-          "12.5px",
-          {
-            "lineHeight": "18px",
-            "fontWeight": "400"
+            "lineHeight": "20px",
+            "fontWeight": "600"
           }
         ],
         "caption": [
@@ -198,29 +227,29 @@ module.exports = {
           }
         ],
         "overline": [
-          "11.5px",
+          "12px",
           {
             "lineHeight": "16px",
-            "fontWeight": "500",
+            "fontWeight": "400",
             "letterSpacing": "0.02em"
           }
         ],
         "mono": [
-          "12.5px",
+          "12px",
           {
-            "lineHeight": "18px",
+            "lineHeight": "20px",
             "fontWeight": "400"
           }
         ],
         "mono-small": [
           "12px",
           {
-            "lineHeight": "16px",
+            "lineHeight": "20px",
             "fontWeight": "400"
           }
         ],
         "kbd": [
-          "11.5px",
+          "12px",
           {
             "lineHeight": "16px",
             "fontWeight": "400"

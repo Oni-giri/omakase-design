@@ -117,7 +117,7 @@ export function CommandPalette({ open, onClose, groups, placeholder = 'Type a co
                 <div id={`${id}-g${gi}`} className="om-palette-g">{g.label}</div>
                 {g.items.map((it) => { n += 1; const idx = n; return (
                   <button key={it.id} id={optionId(idx)} type="button" role="option" tabIndex={-1} aria-selected={idx === i} className="om-palette-it" onMouseEnter={() => setI(idx)} onClick={() => { it.run(); onClose(); }}>
-                    {it.glyph}<span style={{ flex: 1 }}>{it.label}</span>{it.hint && <span style={{ fontSize: 12, color: 'var(--ink-subtle)' }}>{it.hint}</span>}
+                    {it.glyph}<span style={{ flex: 1 }}>{it.label}</span>{it.hint && <span style={{ fontSize: 'var(--text-s)', color: 'var(--ink-subtle)' }}>{it.hint}</span>}
                   </button>
                 ); })}
               </div>

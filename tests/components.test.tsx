@@ -141,7 +141,7 @@ test('StatusTabs buttons: a labelled group, the selected one aria-current (one c
   function Tabs() {
     const [v, setV] = React.useState<'all' | 'you' | 'failed'>('all');
     return <O.StatusTabs value={v} onChange={(k) => { changes.push(k); setV(k); }} items={[
-      { key: 'all', label: 'All' }, { key: 'you', label: 'Needs you', icon: <svg data-icon="needs-you" aria-hidden="true" /> }, { key: 'failed', label: 'Failed', status: 'returned', icon: undefined },
+      { key: 'all', label: 'All' }, { key: 'you', label: 'Needs you', icon: <svg data-icon="needs-you" aria-hidden="true" /> }, { key: 'failed', label: 'Failed', status: 'failed', icon: undefined },
     ]} />;
   }
   render(<Tabs />);
@@ -153,7 +153,7 @@ test('StatusTabs buttons: a labelled group, the selected one aria-current (one c
   assert.equal(tabs.length, 3);
   assert.ok(tabs[1]!.querySelector('[data-icon="needs-you"]'), 'custom icon shown');
   same(tabs[1]!.querySelector('.om-st'), null);
-  assert.ok(tabs[2]!.querySelector('.om-st-ret'), 'status glyph still works');
+  assert.ok(tabs[2]!.querySelector('.om-st-fail'), 'status glyph still works');
   assert.deepEqual(tabs.map((t) => t.getAttribute('aria-current')), ['true', null, null]);
   same(strip.querySelector('[aria-pressed]'), null, 'not toggle buttons: pressing the selected one does not unselect it');
   assert.deepEqual(tabs.map((t) => t.tabIndex), [0, 0, 0], 'every button is in the Tab order');

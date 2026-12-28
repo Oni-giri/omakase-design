@@ -27,7 +27,7 @@ The agent then installs the system on its first UI task (`skill/omakase/install.
 | `examples/react/DetailPage.tsx` | A detail page composed from the React components. |
 | `examples/brewhunt.html` | A public catalogue page in comfortable density (field test on another app). |
 | `icons/`, `logos/` | Stroke icons on a 16px grid; Holdout's logo as an example. |
-| `docs/` | Principles, component catalogue, page patterns, screenshots. |
+| `docs/` | Principles, component catalogue, page patterns, screenshots, and `audit.md`: the prompt that verifies a finished UI. |
 | `scripts/build.mjs` | Regenerates the generated files (`node scripts/build.mjs`, no dependencies). |
 | `scripts/check.mjs` | Style check for an app's code: pills, grey fills, side sheets, hard-coded colours… |
 | `scripts/verify.mjs`, `tests/` | Checks for this repo (`npm install`, `npx playwright-core install chromium` once, then `npm run verify`): generated files up to date, style check, type check, tests with React 19 in jsdom and in headless Chromium. Dev-only; apps get no dependency. |
@@ -66,9 +66,17 @@ import { AppRoot, Card, StatusGlyph, RatioBar, Button } from './omakase/react';
 </AppRoot>
 ```
 
+## Verify a UI
+
+Paste this to an agent working on an app built with Omakase:
+
+> Run the audit in `omakase/docs/audit.md` on this app.
+
+It measures every margin, padding, border, size and icon, fixes what breaks a rule, checks the screens against *The Design of Everyday Things* and *Don't Make Me Think*, and comes back to you before changing any typography or icon.
+
 ## Principles in one breath
 
-Light canvas, colour at the corners, content on white. Drawn glyphs and ratio bars, never pills. One accent. Colour lives in small marks. Centred pop-ups, never side sheets. Glass only for chrome. Not grey. Plain, verb-first copy. Full version: [`docs/principles.md`](docs/principles.md).
+Light canvas, colour at the corners, content on white. Drawn glyphs and ratio bars, never pills. One accent. Three text sizes, two weights. Colour for status only. Space and lines that mean something. Centred pop-ups, never side sheets. Glass only for chrome. Not grey. Plain, verb-first copy. Full version: [`docs/principles.md`](docs/principles.md).
 
 Light and dark themes, dense and comfortable sizes:
 

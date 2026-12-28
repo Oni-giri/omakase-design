@@ -4,30 +4,42 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 
 **For agents updating an app:** read every entry newer than the version in your app's `omakase/VERSION`, oldest first, and apply each **Upgrade steps** list to the app's code. Then run `node omakase/scripts/check.mjs src` and look at the app in both themes.
 
-## [0.4.0] — unreleased
+## [0.4.0] — 2026-12-28
 
-Spacing and borders. Until now the spacing tokens existed but no component used them, so 24 different paddings and 14 different gaps had crept in. Every space and line now has a reason, written down in docs/principles.md.
+Everything you see now has one reason. Until this release the spacing tokens existed but no component used them, so 24 different paddings and 14 different gaps had crept in, five text sizes sat between 12 and 14px, and one arrow stood for three different states. The rules are in docs/principles.md.
 
 ### Added
-- Role tokens: `space-inset`, `space-page`, `size-control`, `size-control-sm`, `size-row`, and `space-8`. `om-comfy` now only changes these, instead of restyling each component.
-- `ListGroup`, `ListRow` and `Steps` (`om-group`, `om-row`, `om-steps`), and `om-rail-t`, `om-end`, `om-cut`.
+- `docs/audit.md`: a prompt that verifies a finished UI. It measures the rendered screens, says what to fix, and asks before any typography or icon change.
+- Role tokens: `text-s`, `text-m`, `text-l` and their line heights, `space-inset`, `space-page`, `size-control`, `size-control-sm`, `size-row`, and `space-8`. `om-comfy` now only changes these, instead of restyling each component.
+- `ListGroup`, `ListRow` and `Steps` (`om-group`, `om-row`, `om-steps`), and `om-rail-t`, `om-id`, `om-end`, `om-cut`.
+- Status glyphs `ask` (a question mark, `om-st-ask`) and `failed` (a cross, `om-st-fail`).
+- Icons `IconUser` and `IconRun`.
 - Pressed state on everything you can press, and one disabled look for all buttons.
-- Style check rule `off-scale`: spacing between the steps.
+- Style check rules `off-scale` (spacing between the steps) and `off-type` (text sizes and weights outside the scale).
 
 ### Changed
-- Spacing steps are 4, 8, 12, 16, 24, 32 and 48. The old in-between tokens (6, 10, 14, 18, 20, 28) stay, marked as old.
-- One inset (16) for everything inside a card, and one 16px slot for every leading glyph, so text lines up between tabs, headings, rows and the sidebar.
-- Table rows are 44px (were 52), nav items, buttons, fields, switches and menu items 36, property rows 32. Comfortable: 56, 40, 36.
-- Borders mean one thing each: `line` edge of a surface, `line-soft` between rows, `line-strong` around a control. Ghost buttons, `Segmented`, filter conditions and the search field now use `line-strong`. Run steps no longer have dashed dividers.
-- `Segmented` is white with an `accent-tint` selection instead of a grey strip, which the rules already forbade.
-- Radius: 16, 12, 8, 6, 4, 3. `radius-lg` is now 8, `radius-sm` 6, `radius-xs` 4; menus and toasts use 12.
-- Hover is `accent-wash` everywhere (nav items, ghost buttons and tables were grey).
+- **Spacing** steps are 4, 8, 12, 16, 24, 32 and 48: together 8, side by side 16, separate 24. One inset (16) for everything inside a card, and one 16px slot for every leading glyph, so text lines up between tabs, headings, rows and the sidebar.
+- **Heights**: table rows are 44px (were 52), nav items, buttons, fields, switches and menu items 36, property rows 32. Comfortable: 56, 40, 36.
+- **Borders** mean one thing each: `line` edge of a surface, `line-soft` between rows, `line-strong` around a control. Ghost buttons, `Segmented`, filter conditions and the search field now use `line-strong`. Run steps no longer have dashed dividers.
+- **Radius**: 16, 12, 8, 6, 4, 3. `radius-lg` is now 8, `radius-sm` 6, `radius-xs` 4; menus and toasts use 12.
+- **Type**: three sizes (12, 14, 20; comfortable 14, 16, 28) and two weights (400, 600) instead of seventeen sizes and three weights. JetBrains Mono is for real code only: issue numbers and agent names are set in Inter.
+- **Status**: `returned` (an arrow) now only means sent back. A status takes the size and weight of its line.
+- **Icons**: role icons are redrawn on the 16px grid with the same 1.5px line as the rest, in ink instead of pink, blue and teal. All icons are shown at 16px.
+- **Types** (bug, feature…) are plain words, without a colour bar. Bars stay for who can see something and how severe it is.
+- `Segmented` is white with an `accent-tint` selection instead of a grey strip, which the rules already forbade. Hover is `accent-wash` everywhere (nav items, ghost buttons and tables were grey).
+- `HoldButton` shows its fill again while you hold it, and its label is no longer off-centre. A long value in a `Prop` row is cut instead of running out of the card.
+- Old names (`space-1.5`, `space-2.5`, `om-text-body`, `role-author`, `label-bug`, `om-mk-*`…) still work and are marked as old.
 
 ### Upgrade steps
-1. Reinstall, then run `node omakase/scripts/check.mjs src` and move each `off-scale` hit to the nearest step, asking: together (8), side by side (16) or separate (24)?
-2. If the app set its own height or padding on rows, tabs or buttons to make them line up, remove it.
-3. If a list has rows of two heights, move the second line to the detail page.
-4. In HTML, replace a rail heading's own styles with `om-rail-t`.
+1. Reinstall, then run `node omakase/scripts/check.mjs src`.
+2. Move each `off-scale` hit to the nearest step, asking: together (8), side by side (16) or separate (24)?
+3. Replace each `off-type` hit with `var(--text-s)`, `var(--text-m)` or `var(--text-l)`, and 500 with 600 (something to find) or 400 (something to read).
+4. Remove `om-mono` from agent names, and use `om-id` for issue numbers. Keep it for code, commits, branches and paths.
+5. Where `returned` (`om-st-ret`) stood for something that failed, use `failed` (`om-st-fail`); where it stood for something waiting on the person, use `ask` (`om-st-ask`).
+6. Replace custom coloured labels (`<Mark color shape>`, `om-mk-*`) with the plain word.
+7. Icons with `size={14}` or `width="14"`: remove the size. Role icons pasted as SVG: paste the new ones.
+8. If the app set its own height or padding on rows, tabs or buttons to make them line up, remove it. If a list has rows of two heights, move the second line to the detail page. In HTML, replace a rail heading's own styles with `om-rail-t`.
+9. Run the audit in `omakase/docs/audit.md`.
 
 ## [0.3.0] — 2026-12-10
 

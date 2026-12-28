@@ -1,11 +1,13 @@
 import * as React from 'react';
 import { cx } from '../cx';
 
-export type Status = 'spec' | 'open' | 'progress' | 'review' | 'returned' | 'done';
-const statusClass: Record<Status, string> = { spec: 'om-st-spec', open: 'om-st-open', progress: 'om-st-prog', review: 'om-st-review', returned: 'om-st-ret', done: 'om-st-ok' };
+export type Status = 'spec' | 'open' | 'progress' | 'review' | 'returned' | 'done' | 'ask' | 'failed';
+const statusClass: Record<Status, string> = { spec: 'om-st-spec', open: 'om-st-open', progress: 'om-st-prog', review: 'om-st-review', returned: 'om-st-ret', done: 'om-st-ok', ask: 'om-st-ask', failed: 'om-st-fail' };
 
 export interface StatusGlyphProps { status: Status; children?: React.ReactNode; className?: string }
-/** A 14px drawn circle that fills as work moves forward, followed by plain text. Without children it is decorative (aria-hidden). */
+/** One drawing for one meaning. A circle that fills as work moves forward (spec, open, progress, review, done), and three that stop it:
+ *  `ask` (a question mark: it needs you), `failed` (a cross), `returned` (an arrow: sent back). Followed by plain text, in the size
+ *  and weight of its line. Without children it is decorative (aria-hidden). */
 export function StatusGlyph({ status, children, className }: StatusGlyphProps) {
   return <span className={cx('om-st', statusClass[status], className)} aria-hidden={children ? undefined : true}>{children}</span>;
 }

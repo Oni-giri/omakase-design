@@ -6,9 +6,11 @@ Also available: `TopBar`, `Container`, `Tile`, `CodeBlock`, `Sparkline`, `Search
 
 ## StatusGlyph
 
-A 14px drawn circle that fills as an issue moves forward, followed by the status in plain text: the replacement for coloured status pills.
+A 14px drawn circle followed by the status in plain text: the replacement for coloured status pills. One drawing has one meaning.
 
-- Classes: `om-st` plus one of `om-st-spec` (dashed), `om-st-open` (empty), `om-st-prog` (half), `om-st-review` (three quarters), `om-st-ret` (back chevron), `om-st-ok` (filled with a check).
+- It fills as work moves forward: `om-st-spec` (dashed), `om-st-open` (empty), `om-st-prog` (half), `om-st-review` (three quarters), `om-st-ok` (filled, a check).
+- Three stop it: `om-st-ask` (a question mark: it needs you), `om-st-fail` (a cross: it failed), `om-st-ret` (an arrow: it was sent back). Never use one for another.
+- The text takes the size and weight of the line it is in.
 - Colour lives only in the glyph; the text stays `ink`. Never put the glyph on a tinted background.
 - The same glyph without text (`aria-hidden`) marks run steps, palette items and tab labels. When it stands alone, give the row a text label.
 - Consumer provides: the status text.
@@ -56,9 +58,9 @@ A 6px bar that shows proportions, followed by the numbers in plain text. It repl
 
 ## Mark
 
-A 16 by 5px colour bar followed by plain text: the replacement for tags, labels and pills.
+A plain word for a type; a 16 by 5px colour bar plus words for who can see something and how severe it is. The replacement for tags, labels and pills.
 
-- Classes: `om-mark` plus a kind. Visibility: `om-m-all`, `om-m-sealed` (hatched, reviewer only). Severity: `om-m-block`, `om-m-adv`. Labels: `om-l-bug`, `om-l-feat`, `om-l-perf`, `om-l-sec`, `om-l-chore`.
+- Classes: `om-mark` plus a kind. Visibility: `om-m-all`, `om-m-sealed` (hatched, reviewer only). Severity: `om-m-block`, `om-m-adv`. Types: `om-l-bug`, `om-l-feat`, `om-l-perf`, `om-l-sec`, `om-l-chore`, and for any other type `om-mark om-l-feat` with your word: no bar, the word says it.
 - Text is lowercase for labels, sentence case for kinds. No background, no border, no rounded box around it.
 - Up to two marks after an issue title in a row; the rest go in the issue page.
 
@@ -72,18 +74,18 @@ A 16 by 5px colour bar followed by plain text: the replacement for tags, labels 
 
 ## RoleGlyph
 
-A 14px stroke glyph in the role's colour before the role name, plus the 8px project square.
+A 16px icon in ink before the role name, plus the 8px project square.
 
-- Roles: pen for author (`role-author`), brackets for implementer (`role-implementer`), eye for reviewer (`role-reviewer`). The SVGs are in `icons/`.
+- Roles: pen for author, brackets for implementer, eye for reviewer. The shape says the role; colour is kept for status. The SVGs are in `icons/`.
 - Projects: `om-proj` with `--p` set to a project colour token.
-- Agent names (impl-claude, reviewer-opus) are plain mono text, never chips.
+- Agent names (impl-claude, reviewer-opus) are plain text, never chips.
 
 ```tsx
 <ProjectLabel color="var(--project-sky)">Periscope</ProjectLabel>
 ```
 
 ```html
-<span class="om-role"><img src="icons/role-reviewer.svg" alt="">Reviewer</span>  <span class="om-proj" style="--p:var(--project-sky)">Periscope</span>
+<span class="om-role"><!-- icons/role-reviewer.svg inline, class="om-ic" -->Reviewer</span>  <span class="om-proj" style="--p:var(--project-sky)">Periscope</span>
 ```
 
 ## Button
@@ -136,9 +138,9 @@ A 34 by 20px switch for settings rules, always with a title and a one-line expla
 
 ## Field
 
-Inputs, selects and textareas share one look: 1px `line-strong` border, 8px radius, 14px text, ultramarine focus outline.
+Inputs, selects and textareas share one look: 1px `line-strong` border, 8px radius, `text-m`, ultramarine focus outline.
 
-- Labels sit above the field in 13px medium, hints below in 12.5px `ink-subtle`.
+- Labels sit above the field in `text-m` 600, hints below in `text-s` `ink-subtle`.
 - Group related fields in a two- or three-column grid inside modals.
 - `Field` links its hint or error to the control (`aria-describedby`, `aria-invalid` on error) when the control is its only child.
 - Selects draw their own chevron 12px from the end edge (the right, or the left in right-to-left text), with room before it for the text (browsers pin their own arrow to the border and ignore padding). React's `Select` does it for you; in HTML wrap the select in `om-select` and add the `chevron-down` icon. Not for `multiple` selects.
@@ -151,7 +153,7 @@ Inputs, selects and textareas share one look: 1px `line-strong` border, 8px radi
 
 ```html
 <label class="om-label" for="t">Title</label><input id="t" class="om-fld">
-<span class="om-select" style="width:auto;min-width:180px"><select id="r" class="om-fld">…</select><svg class="om-ic" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+<span class="om-select" style="width:auto;min-width:180px"><select id="r" class="om-fld">…</select><svg class="om-ic" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
 ```
 
 ## FilterBar
@@ -177,7 +179,7 @@ A 220px glass rail on the left: logo, main pages, projects, saved views, then wo
 - Rail: `om-glass` (58% white, 16px blur) over the bloomed canvas, with a hairline right border.
 - Items: `om-nav`, 36px tall, 16px icon, count on the right in `om-count`. Current page: `om-nav-on` (white with a 1px ring) and `aria-current="page"`.
 - Only alerts get a filled count bubble (`om-count-alert`).
-- Group labels: `om-overline`, uppercase 11.5px.
+- Group labels: `om-overline`, `text-s` uppercase.
 - `NavItem` with an `href` renders the app's link component (see Links), so a router handles the click and Cmd/Ctrl-click still opens a new tab.
 
 ```tsx
@@ -227,7 +229,7 @@ A compact switch between two to four views of the same thing, such as "View as" 
 
 White card with a hairline border, 12px radius and a long soft shadow, sitting on the bloomed canvas.
 
-- `om-card`, header `om-card-h` (14px semibold title, metadata, actions pushed right with `margin-left:auto`), body `om-card-b`.
+- `om-card`, header `om-card-h` (`text-m` 600 title, metadata, actions pushed right with `margin-left:auto`), body `om-card-b`.
 - Inner panels inside a card (verdict box, run steps) use `om-panel` on `surface-sunken`.
 - No left-border accent stripes, no coloured card backgrounds.
 
@@ -243,7 +245,7 @@ White card with a hairline border, 12px radius and a long soft shadow, sitting o
 
 A list with column headings: 44px rows inside a card, whole row clickable, checkbox for bulk select.
 
-- Order inside the first cell: priority glyph, mono ID, title (500), up to two marks.
+- Order inside the first cell: priority glyph, number (`om-id`), title (600), the type as a word.
 - Status as a StatusGlyph, tests as a RatioBar, round as plain text (red at the cap).
 - Selected rows get `om-row-sel` (blue wash) and a white bulk-action bar floats at the bottom of the screen.
 - Use `tabular-nums` for every numeric column.
@@ -325,7 +327,7 @@ An error shown where it happened: red-tinted panel, icon, a bold one-line cause,
 
 A long-running job as a list of steps: done ones with a check, the current one with a spinner and a progress bar, the rest muted with an empty circle.
 
-- `om-step`, `om-step-now`, `om-step-todo`; durations on the right in mono (`om-step-t`).
+- `om-step`, `om-step-now`, `om-step-todo`; durations on the right (`om-step-t`).
 - Always show what happens at the end (cleanup), so people trust the job.
 
 ```tsx
@@ -356,7 +358,7 @@ Striped grey bars that stand in for content a role cannot see, such as hidden te
 One line per event that needs no action: glyph, sentence, reference, time, unread dot.
 
 - `om-act` rows inside a card; `om-unread` is the only colour besides the glyph.
-- Agent names in mono. Quotes from comments on a second line, truncated.
+- Quotes from comments on a second line, truncated.
 
 ```tsx
 <Card flush><ul><ActivityItem glyph={<StatusGlyph status="done" />} reference="CI" time="5 h ago">umbrel-act is back online</ActivityItem></ul></Card>
@@ -381,25 +383,17 @@ On phones, cards get a 16px radius and actions move to a glass dock at the botto
 <div class="om-dock"><button class="om-mbtn om-mbtn-ok">Accept</button></div>
 ```
 
-## Mark shapes
+## Mark shapes (old)
 
-Every label kind has a bar shape as well as a colour, so labels can be told apart without colour. Built-in: bug solid, feature split, perf dots, security short, chore hollow. Custom labels: pass a colour and a shape. At most 8 label kinds per app.
-
-```tsx
-<Mark color="var(--project-pink)" shape="dots">design</Mark>
-```
-
-```html
-<span class="om-mark om-mk-dots" style="--m:var(--project-pink)">design</span>
-```
+Until 0.4.0 every type had a bar with its own colour and shape. People had to learn that code, and the word next to it already said it, so types are plain words now. `color` and `shape` (`om-mk-*`) still work for older apps; don't use them in new ones.
 
 ## Icons
 
-Stroke icons on a 16px grid that use `currentColor`, so they follow the text colour in both themes. React: `IconIssues`, `IconBoard`, `IconMilestone`, `IconAccess`, `IconPipeline`, `IconSearch`, `IconFilter`, `IconChevronDown`, `IconLock`, `IconShieldCheck`, `IconRoleAuthor`, `IconRoleImplementer`, `IconRoleReviewer` (generated from `icons/` by the build). HTML: paste the SVG markup inline with `class="om-ic"`; never use `<img>`.
+Stroke icons on a 16px grid with a 1.5px line, shown at 16px. They use `currentColor`, so they follow the text colour in both themes. React: `IconIssues`, `IconBoard`, `IconMilestone`, `IconAccess`, `IconPipeline`, `IconSearch`, `IconFilter`, `IconChevronDown`, `IconUser`, `IconRun`, `IconLock`, `IconShieldCheck`, `IconRoleAuthor`, `IconRoleImplementer`, `IconRoleReviewer` (generated from `icons/` by the build). HTML: paste the SVG markup inline with `class="om-ic"`; never use `<img>`.
 
 ## Tile
 
-A monogram standing in for an app, package or project icon: two letters in mono on white, with a colour strip at the bottom.
+A monogram standing in for an app, package or project icon: two letters on white, with a colour strip at the bottom.
 
 ```tsx
 <Tile text="rg" color="var(--project-sky)" large />
@@ -427,7 +421,7 @@ A thin accent line with the last point marked, always next to the number in text
 
 ## SearchField, TopBar, Container, Prose
 
-Pieces for public pages: a 48px search field (`om-search`), a glass top bar (`om-topbar` with `om-toplink` links), a 1160px centred column (`om-container`), and `om-prose` for rendered READMEs and docs (17px headings, 15px text, light code blocks). See `examples/brewhunt.html`.
+Pieces for public pages: a 48px search field (`om-search`), a glass top bar (`om-topbar` with `om-toplink` links), a 1160px centred column (`om-container`), and `om-prose` for rendered READMEs and docs (600 headings, `text-m`, light code blocks). See `examples/brewhunt.html`.
 
 ## Links
 

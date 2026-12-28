@@ -5,7 +5,7 @@ import { useLinkComponent, type LinkComponent } from './Link';
 export interface AppRootProps {
   /** The four corner washes. Default true. */
   bloom?: boolean;
-  /** 'dense' (default) for tools used all day; 'comfortable' for consumer-facing pages (15px text, roomier rows). */
+  /** 'dense' (default) for tools used all day; 'comfortable' for consumer-facing pages (16px text, roomier rows). */
   density?: 'dense' | 'comfortable';
   /** 'light' (default), 'dark', or 'auto' to follow the operating system. */
   theme?: 'light' | 'dark' | 'auto';

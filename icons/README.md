@@ -1,6 +1,6 @@
 # Icons
 
-Single-weight stroke icons on a 16px grid (role glyphs on 14px), 1.5px stroke, round caps and joins. Ink is `#18181B` (`ink`); role glyphs use their role colour. Shown at 16px in navigation, 14px inline.
+One set: a 16px grid, a 1.5px line, round caps and joins, always shown at 16px (at any other size the line gets thicker or thinner than the rest). They take the colour of the text around them. Colour is kept for status, so an icon never has one of its own.
 
 - `issues.svg`: Issues page.
 - `board.svg`: Board page.
@@ -9,9 +9,11 @@ Single-weight stroke icons on a 16px grid (role glyphs on 14px), 1.5px stroke, r
 - `pipeline.svg`: CI pipeline.
 - `search.svg`: search and command palette trigger.
 - `filter.svg`: filter button and saved views.
-- `chevron-down.svg`: the arrow of a select (`om-select`), shown at 14px.
+- `chevron-down.svg`: the arrow of a select (`om-select`).
 - `lock.svg`: sealed items in redacted lists.
 - `shield-check.svg`: verdict box.
-- `role-author.svg`: author (pen, `role-author`).
-- `role-implementer.svg`: implementer (brackets, `role-implementer`).
-- `role-reviewer.svg`: reviewer (eye, `role-reviewer`).
+- `role-author.svg`: author (pen).
+- `role-implementer.svg`: implementer (brackets).
+- `role-reviewer.svg`: reviewer (eye).
+- `user.svg`: you, or any person.
+- `run.svg`: a run, or the tool that runs things.

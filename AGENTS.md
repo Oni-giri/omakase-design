@@ -2,7 +2,7 @@
 
 Omakase is an opinionated UI style for web apps: light, joyous and quiet. "The chef chooses": the decisions are already made, so **do not redesign, follow them**. When a choice is not covered here, pick the quietest option that fits the rules below.
 
-Look at `docs/screenshots/` first to see the target, then read this file. `docs/principles.md` explains the why, `docs/components.md` lists every component, `docs/patterns.md` gives page recipes.
+Look at `docs/screenshots/` first to see the target, then read this file. `docs/principles.md` explains the why, `docs/components.md` lists every component, `docs/patterns.md` gives page recipes, `docs/audit.md` is the prompt to verify a finished UI.
 
 ## 1. Install (pick one)
 
@@ -14,7 +14,7 @@ Look at `docs/screenshots/` first to see the target, then read this file. `docs/
 | Tailwind v4 | `@import "tailwindcss"; @import "./omakase/css/omakase.css"; @import "./omakase/tokens/tailwind-v4.css";` |
 | npm | `npm i github:Oni-giri/omakase-design`, then import `omakase-design/css` (and `omakase-design/tailwind` for the v3 preset). |
 
-**Theme and density.** Light is the default. Put `data-theme="dark"` (or `"auto"` to follow the OS) on `<html>`; in React use `<AppRoot theme="dark">`. Tools used all day stay dense (the default); consumer-facing or public pages add `om-comfy` next to `om-app` (`<AppRoot density="comfortable">`): 15px text, roomier rows. Never hard-code colours, so both themes keep working.
+**Theme and density.** Light is the default. Put `data-theme="dark"` (or `"auto"` to follow the OS) on `<html>`; in React use `<AppRoot theme="dark">`. Tools used all day stay dense (the default); consumer-facing or public pages add `om-comfy` next to `om-app` (`<AppRoot density="comfortable">`): 16px text, roomier rows. Never hard-code colours, so both themes keep working.
 
 `css/omakase.css` already contains the fonts, the tokens and every component. It is generated: edit `tokens/tokens.json`, `css/fonts.css` or `css/components.css`, then run `node scripts/build.mjs`.
 
@@ -33,7 +33,7 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 
 ## 2. Never
 
-- **No pills, badges or tags**: no text inside a rounded coloured box (`rounded-full bg-*-100 text-*-700` and the like). Use a `Mark` (16×5 colour bar + plain text), a `StatusGlyph` or a `RatioBar`.
+- **No pills, badges or tags**: no text inside a rounded coloured box (`rounded-full bg-*-100 text-*-700` and the like). Use a plain word (`Mark`), a `StatusGlyph` or a `RatioBar`.
 - **No count pills**: show proportions with a `RatioBar` and the numbers in plain text ("7 of 9", "5 public + 8 sealed").
 - **No grey look**: no grey tab strips, grey selected tabs, grey toolbars or grey page backgrounds. Strips are white; hover is `accent-wash` (faint blue).
 - **No side sheets or drawers.** Every pop-up is a centered `Modal` (or the ⌘K palette near the top).
@@ -47,7 +47,11 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 - **No rows of different heights in one list.** Keep each row to one line; the rest goes on the detail page.
 - **No raw values**: never hard-code hex colours, radii or shadows. Use `var(--token)` or the Tailwind preset names.
 - **Do not hide essential information in tooltips.**
-- **Labels never differ by colour alone.** Each label kind gets a colour and a bar shape (`solid`, `split`, `dots`, `hollow`, `short`). At most 8 label kinds per app; beyond that, show plain text.
+- **No size or weight in between**: `--text-s`, `--text-m`, `--text-l`, and 400 or 600. If something needs to stand out more, move it or give it space.
+- **No mono for names.** `om-mono` is for real code (code, commits, branches, paths, commands). Issue numbers use `om-id`; agents are plain text.
+- **No icon with a colour of its own, at another size than 16px, or with another line than 1.5px.**
+- **One status drawing per meaning**: `ask` needs you, `failed` failed, `returned` was sent back. Never borrow one for another.
+- **No colour code for types.** Bug, feature, research: write the word.
 - **No icons as `<img>`.** Use the inline icons (`react/icons.tsx`, or the SVG markup from `icons/`): they use `currentColor`, so they follow the text colour in both themes.
 
 ## 3. "I need…" → use
@@ -56,10 +60,13 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 | --- | --- | --- |
 | a status (draft, running, done, failed) | `StatusGlyph` (`om-st om-st-*`) + text | a coloured pill |
 | a priority | `Priority` (`om-pri-*`) | a red "HIGH" badge |
-| a category, label, visibility or severity | `Mark` (`om-mark om-l-*` / `om-m-*`, or `color`) | a tag/chip |
+| a type or category (bug, feature) | the plain word (`Mark`, `om-mark om-l-*`) | a tag/chip, a colour code |
+| who can see it, how severe it is | `Mark` with its bar (`om-mark om-m-*`) | a tag/chip |
 | a count, progress, pass/fail, quota | `RatioBar` + text | a number in a bubble |
 | a KPI | `StatTile` | a coloured card |
-| an owner, agent, file, commit, ID | plain mono text (`om-mono`) | an avatar chip |
+| something that waits for the person | `StatusGlyph status="ask"` (`om-st-ask`) | the "sent back" arrow, a red dot |
+| an owner, an agent, an issue number | plain text (`om-id` for the number) | an avatar chip, mono |
+| code, a commit, a branch, a path | `om-mono` | mono for names |
 | the main action of a screen | `Button variant="primary"` (one per view) | several blue buttons |
 | a destructive action | `Button variant="danger"`; for irreversible ones `HoldButton` | a solid red button, a confirm pop-up |
 | filtering a list by state | `StatusTabs` above the table | a grey segmented bar |
@@ -101,7 +108,7 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 - Sentence case everywhere. Buttons start with a verb and say what happens: "Send back for round 4", not "Submit".
 - Say who something goes to and why: "This is a problem with the tests, so it comes to you."
 - Errors: the cause in one bold line, then the next action. Empty states: one calm sentence.
-- Agent and machine names in mono, lowercase. Numbers in tables use tabular figures (already set on `om-tline`, `om-stat-v`).
+- Agent and machine names in lowercase, as they are. Numbers in tables use tabular figures (already set on `om-tline`, `om-stat-v`).
 - No exclamation marks, no emoji, no marketing tone.
 
 ## 6. Accessibility minimums
@@ -114,7 +121,7 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 
 ## 7. Before you finish, check
 
-Run `node scripts/check.mjs src` (from an installed copy: `node omakase/scripts/check.mjs src`). It flags pills, grey fills, dark blocks, side sheets, gradients, hard-coded colours, spacing between the steps and emoji. Then:
+Run `node scripts/check.mjs src` (from an installed copy: `node omakase/scripts/check.mjs src`). It flags pills, grey fills, dark blocks, side sheets, gradients, hard-coded colours, spacing between the steps, text sizes and weights outside the scale, and emoji. Then:
 
 1. No element looks like a pill/badge/tag. Search your code for `rounded-full`, `badge`, `chip`, `pill`, `tag`.
 2. Exactly one primary (ultramarine) button per view.
@@ -124,7 +131,8 @@ Run `node scripts/check.mjs src` (from an installed copy: `node omakase/scripts/
 6. Copy is sentence case, verb-first, says what happens.
 7. Every gap answers together (8), side by side (16) or separate (24); text starts on one edge down the page; rows in a list are equally tall.
 8. Compare your screen with `docs/screenshots/`: same calm density, white cards on the bloomed canvas.
-9. Switch `data-theme` to `dark` and look again: nothing should disappear (icons, borders, marks).
+9. For a new screen or a redesign, run the audit in `docs/audit.md`: it measures, where this list only looks.
+10. Switch `data-theme` to `dark` and look again: nothing should disappear (icons, borders, marks).
 
 ## 8. Versions and updates
 
