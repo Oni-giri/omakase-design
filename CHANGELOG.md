@@ -4,6 +4,31 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 
 **For agents updating an app:** read every entry newer than the version in your app's `omakase/VERSION`, oldest first, and apply each **Upgrade steps** list to the app's code. Then run `node omakase/scripts/check.mjs src` and look at the app in both themes.
 
+## [0.4.0] — unreleased
+
+Spacing and borders. Until now the spacing tokens existed but no component used them, so 24 different paddings and 14 different gaps had crept in. Every space and line now has a reason, written down in docs/principles.md.
+
+### Added
+- Role tokens: `space-inset`, `space-page`, `size-control`, `size-control-sm`, `size-row`, and `space-8`. `om-comfy` now only changes these, instead of restyling each component.
+- `ListGroup`, `ListRow` and `Steps` (`om-group`, `om-row`, `om-steps`), and `om-rail-t`, `om-end`, `om-cut`.
+- Pressed state on everything you can press, and one disabled look for all buttons.
+- Style check rule `off-scale`: spacing between the steps.
+
+### Changed
+- Spacing steps are 4, 8, 12, 16, 24, 32 and 48. The old in-between tokens (6, 10, 14, 18, 20, 28) stay, marked as old.
+- One inset (16) for everything inside a card, and one 16px slot for every leading glyph, so text lines up between tabs, headings, rows and the sidebar.
+- Table rows are 44px (were 52), nav items, buttons, fields, switches and menu items 36, property rows 32. Comfortable: 56, 40, 36.
+- Borders mean one thing each: `line` edge of a surface, `line-soft` between rows, `line-strong` around a control. Ghost buttons, `Segmented`, filter conditions and the search field now use `line-strong`. Run steps no longer have dashed dividers.
+- `Segmented` is white with an `accent-tint` selection instead of a grey strip, which the rules already forbade.
+- Radius: 16, 12, 8, 6, 4, 3. `radius-lg` is now 8, `radius-sm` 6, `radius-xs` 4; menus and toasts use 12.
+- Hover is `accent-wash` everywhere (nav items, ghost buttons and tables were grey).
+
+### Upgrade steps
+1. Reinstall, then run `node omakase/scripts/check.mjs src` and move each `off-scale` hit to the nearest step, asking: together (8), side by side (16) or separate (24)?
+2. If the app set its own height or padding on rows, tabs or buttons to make them line up, remove it.
+3. If a list has rows of two heights, move the second line to the detail page.
+4. In HTML, replace a rail heading's own styles with `om-rail-t`.
+
 ## [0.3.0] — 2026-12-10
 
 ### Added

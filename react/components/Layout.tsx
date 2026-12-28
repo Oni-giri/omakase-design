@@ -67,7 +67,7 @@ export function NavItem({ icon, active, count, alert, children, className, linkC
 
 export function PageHeader({ title, large, breadcrumb, actions, children }: { title: React.ReactNode; large?: boolean; breadcrumb?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <header style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {breadcrumb}
       <div className="om-page-h"><h1 className={cx('om-page-t', large && 'om-page-t-lg')}>{title}</h1><div style={{ flex: 1 }} />{actions}</div>
       {children}
@@ -97,6 +97,32 @@ export function Card({ title, meta, actions, children, flush, className }: { tit
       {title && <div className="om-card-h"><h2 className="om-card-t">{title}</h2>{meta}{actions && <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>{actions}</div>}</div>}
       {flush ? children : <div className="om-card-b">{children}</div>}
     </section>
+  );
+}
+
+/** The name of a group of rows: space and a full line above it, no line below it. `first` when nothing comes before it in the card. */
+export function ListGroup({ title, count, first, end }: { title: React.ReactNode; count?: number; first?: boolean; /** Pushed to the right. */ end?: React.ReactNode }) {
+  return <h3 className={cx('om-group', first && 'om-group-first')}>{title}{count != null && <span className="om-count" style={{ marginLeft: 0 }}>{count}</span>}{end && <span className="om-end">{end}</span>}</h3>;
+}
+
+/** One row of a list in a `Card flush`. With `onClick` the whole row is a button. Rows next to each other get a short line between them. */
+export function ListRow({ glyph, children, end, onClick }: { /** Takes the 16px slot at the start, so text lines up down the page. */ glyph?: React.ReactNode; children: React.ReactNode; /** Pushed to the right. */ end?: React.ReactNode; onClick?: () => void }) {
+  const content = <>{glyph}<span className="om-cut">{children}</span>{end && <span className="om-end">{end}</span>}</>;
+  return onClick ? <button type="button" className="om-row" onClick={onClick}>{content}</button> : <div className="om-row">{content}</div>;
+}
+
+export interface TestStep { /** One sentence, in plain words. */ words: React.ReactNode; /** The code that runs it. Leave it out for a step done by hand. */ code?: string; /** What went wrong, if this is the step that failed. */ failed?: React.ReactNode }
+/** A test in words, each step beside the code that runs it. */
+export function Steps({ steps }: { steps: TestStep[] }) {
+  return (
+    <div className="om-steps">
+      {steps.map((s, i) => (
+        <div key={i} className={cx('om-steps-row', s.failed != null && 'om-steps-bad')}>
+          <div className="om-steps-t">{s.words}{s.failed != null && <div className="om-steps-why">{s.failed}</div>}</div>
+          {s.code != null && <div className="om-steps-c">{s.code}</div>}
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -35,14 +35,42 @@ Inter for everything, JetBrains Mono for machine things (IDs, agent names, branc
 
 ## Space, radius, depth
 
-- Spacing on a 2px rhythm with named steps: 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 48. Cards pad 18px; table cells 14px; main column 28px.
-- Radius: 3 for bars, 7 for tabs, 8 for buttons and fields, 10 for panels and toasts, 12 for cards, 16 for modals and phone cards. Text never sits in a fully rounded pill.
-- Depth: `shadow-card` on every card (hairline plus a long soft fall), `shadow-menu` for menus, `shadow-modal` for dialogs, `shadow-toast` for toasts. Active tabs and nav items use a 1px ring (`shadow-ring`) instead of a border.
+Nobody should have to choose a number. Ask what the space or the line is *for*; there is one answer to each question. (The idea is from everyday things: a good door shows where to push. Distance and lines are our door handles: they say what belongs together and what can be pressed, before anyone reads a word.)
+
+**Space says how related two things are.**
+
+| The two things… | Space | For example |
+| --- | --- | --- |
+| belong together | 8 | icon and text, two buttons, a label and its field |
+| sit side by side | 16 | two cards, two fields, two columns |
+| are separate | 24 | two sections, two groups in the rail |
+
+Inside a control the sides are 12. A heading and its rows, or two nav items, are a tight pair: 4 or 8. Larger pages use 32 and 48. There is nothing in between: if 8 looks too tight and 16 too loose, the relation is unclear, not the number. (1 and 2px exist only inside a drawn control, for optical fit.)
+
+**One inset, one text edge.** Content starts `space-inset` (16) from the edge of a card on every side: headings, tabs, rows, fields. A glyph at the start of a line (status, priority, icon, project square) takes a 16px slot, then 8, then the text, whatever its own size. So all text on a page starts on one of two lines.
+
+**Four heights.** `size-control` 36 (buttons, fields, switches, nav items), `size-control-sm` 32 (small buttons, property rows, the smallest click target), `size-row` 44 (list and table rows, tabs, group headings), card headers 48. Rows in one list never differ in height; a second line of text belongs on the detail page. On touch, 44 is the minimum.
+
+**Three lines, three meanings.**
+
+| Line | Means | Where |
+| --- | --- | --- |
+| `line` | the edge of a surface | cards, menus, panels |
+| `line-soft` | the next one of these | between rows and sections inside a surface |
+| `line-strong` | you can use this | buttons, fields, switches, filter conditions |
+
+Inside a card, a full-width line starts a new section, and a short line, starting at the text, separates two rows. Never put a line between a heading and what it heads, never two lines within 8px of each other, and never a dashed line except for something optional or still empty.
+
+**Radius follows nesting.** 16 for modals, 12 for cards and floating things, 8 for what sits in them, 6 for the selected part inside a control, 4 for keys and tiny blocks, 3 for bars. A thing inside another is never rounder than its container.
+
+**Depth**: `shadow-card` on every card (hairline plus a long soft fall), `shadow-menu` for menus, `shadow-modal` for dialogs, `shadow-toast` for toasts. The current nav item uses a 1px ring (`shadow-ring`) instead of a border.
+
+**Every press answers.** Anything you can press changes on hover (`accent-wash`) and again while pressed (`accent-tint`). Something that can't work yet is disabled, with the reason in a line next to it.
 
 ## Themes and density
 
 - **Light** is the default. **Dark** is graphite: a neutral near-black with no colour cast (`canvas` #0F1012, cards #18191C), surfaces separated by hairlines more than by shade, with the same rules: one ultramarine accent, colour only in small marks, the four blooms reduced to faint glows. Every text token passes 4.5:1 in both themes.
-- **Dense** (default) for tools people use all day: 13.5px text, 52px rows. **Comfortable** (`om-comfy`) for consumer-facing and public pages: 15px text, 60px rows, larger titles and buttons.
+- **Dense** (default) for tools people use all day: 13.5px text, 44px rows. **Comfortable** (`om-comfy`) for consumer-facing and public pages: 15px text, 56px rows, larger titles and buttons. It changes the five role tokens (`space-inset`, `space-page`, `size-control`, `size-control-sm`, `size-row`), so anything built on them follows.
 
 ## Layout
 

@@ -17,7 +17,7 @@ export function Field({ id, label, hint, error, children }: { id: string; label:
     });
   }
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <label htmlFor={id} className="om-label">{label}</label>
       {control}
       {error ? <span id={noteId} className="om-hint" style={{ color: 'var(--text-danger)' }} role="alert">{error}</span> : hint && <span id={noteId} className="om-hint">{hint}</span>}
@@ -67,9 +67,9 @@ export function Checkbox(props: Omit<React.ComponentProps<'input'>, 'type'>) {
 export function Switch({ checked, onChange, title, description, locked }: { checked: boolean; onChange?: (v: boolean) => void; title: string; description?: React.ReactNode; locked?: boolean }) {
   const id = React.useId();
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
       <button type="button" role="switch" aria-checked={checked} aria-labelledby={id} aria-describedby={description ? `${id}-d` : undefined} disabled={locked} className={cx('om-switch', checked && 'om-switch-on')} onClick={() => onChange?.(!checked)} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
         <span id={id} style={{ fontSize: 13.5, fontWeight: 500 }}>{title}</span>
         {description && <span id={`${id}-d`} className="om-hint">{description}</span>}
       </div>

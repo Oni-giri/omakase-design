@@ -88,10 +88,10 @@ A 14px stroke glyph in the role's colour before the role name, plus the 8px proj
 
 ## Button
 
-36px buttons with 8px radius; 32px with `om-btn-sm`.
+36px buttons with 8px radius; 32px with `om-btn-sm`. Like everything you can press, they have a `line-strong` edge, a hover and a pressed look.
 
 - `om-btn-p` (ultramarine): the one main action of a view. `om-btn-g`: everything else. `om-btn-ok` (green): Accept only. `om-btn-d`: destructive, in red text on white, never a solid red fill.
-- Disabled Accept explains itself in a line of text next to it (`aria-describedby`).
+- A disabled button explains itself in a line of text next to it (`aria-describedby`).
 - `om-btn-dashed` for actions that create something optional (Save as view).
 - Labels: verb first, sentence case, say what happens ("Send back for round 4", not "Submit").
 
@@ -241,7 +241,7 @@ White card with a hairline border, 12px radius and a long soft shadow, sitting o
 
 ## IssueTable
 
-The main list: 52px rows inside a card, whole row clickable, checkbox for bulk select.
+A list with column headings: 44px rows inside a card, whole row clickable, checkbox for bulk select.
 
 - Order inside the first cell: priority glyph, mono ID, title (500), up to two marks.
 - Status as a StatusGlyph, tests as a RatioBar, round as plain text (red at the cap).
@@ -254,6 +254,24 @@ The main list: 52px rows inside a card, whole row clickable, checkbox for bulk s
 
 ```html
 <table class="om-table">…</table>, selected row: <tr class="om-row-sel">
+```
+
+## List, Steps
+
+Rows inside a `Card flush`, for lists that need no column headings. `om-group` names a group: a full line and space above, nothing under it. `om-row` is one 44px row; with `onClick` (or as a `button`/`a`) the whole row is the target. Rows next to each other get a short line that starts at the text.
+
+- The glyph takes a 16px slot, then 8px, so titles line up whatever the glyph.
+- One line of text per row. Long titles end in an ellipsis (`om-cut`), what comes last is pushed right (`om-end`).
+- `om-steps` shows a test or procedure in words, each step beside the code that runs it. The failed step carries its reason.
+- Replaces: stacked bordered boxes, rows with a second line, comments in test code.
+
+```tsx
+<Card flush><ListGroup title="In review" count={2} first /><ListRow glyph={<Priority level="high" />} end="4 min ago" onClick={open}>Never oversell an item</ListRow></Card>
+<Steps steps={[{ words: 'Anna pays €48.', code: "await shop.checkout('anna', 48)" }, { words: 'She is charged once.', code: '…', failed: 'She was charged twice.' }]} />
+```
+
+```html
+<h3 class="om-group om-group-first">In review</h3><button class="om-row"><span class="om-pri om-pri-high"></span><span class="om-cut">Title</span><span class="om-end">4 min ago</span></button>
 ```
 
 ## Modal
@@ -409,7 +427,7 @@ A thin accent line with the last point marked, always next to the number in text
 
 ## SearchField, TopBar, Container, Prose
 
-Pieces for public pages: a 52px search field (`om-search`), a glass top bar (`om-topbar` with `om-toplink` links), a 1160px centred column (`om-container`), and `om-prose` for rendered READMEs and docs (17px headings, 15px text, light code blocks). See `examples/brewhunt.html`.
+Pieces for public pages: a 48px search field (`om-search`), a glass top bar (`om-topbar` with `om-toplink` links), a 1160px centred column (`om-container`), and `om-prose` for rendered READMEs and docs (17px headings, 15px text, light code blocks). See `examples/brewhunt.html`.
 
 ## Links
 

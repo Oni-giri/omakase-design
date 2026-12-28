@@ -42,6 +42,9 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 - **One accent**: ultramarine `--accent` for the main action, focus, selection and progress. Do not introduce purple, orange-brown or extra brand colours. Green `--success` is only for the final Accept/approve.
 - **No gradients** other than the corner blooms and the sealed hatch already defined.
 - **No coloured card backgrounds, no left-border accent stripes, no emoji, no icons inside buttons unless they carry meaning.**
+- **No spacing in between**: only 4, 8, 12, 16, 24, 32 and 48. Together 8, side by side 16, separate 24, control sides 12, card inset `var(--space-inset)`.
+- **No line under a heading inside a list**, and no dashed line except for something optional or empty.
+- **No rows of different heights in one list.** Keep each row to one line; the rest goes on the detail page.
 - **No raw values**: never hard-code hex colours, radii or shadows. Use `var(--token)` or the Tailwind preset names.
 - **Do not hide essential information in tooltips.**
 - **Labels never differ by colour alone.** Each label kind gets a colour and a bar shape (`solid`, `split`, `dots`, `hollow`, `short`). At most 8 label kinds per app; beyond that, show plain text.
@@ -69,6 +72,8 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 | nothing to show | `EmptyState`: one calm sentence + maybe one action | an illustration |
 | a long job | `RunSteps` with the cleanup step at the end | a lone spinner |
 | hidden or not-allowed content | `Redaction` + a line saying what is hidden | blurring |
+| a list of items | `ListGroup` + `ListRow` in a `Card flush` | a stack of bordered boxes |
+| a test or procedure people must understand | `Steps`: one sentence per step, beside its code | code with comments |
 | a feed of events | `ActivityItem` rows in a `Card flush` | a timeline with avatars |
 | actions on selected rows | `BulkBar` (white, floating) | a dark bar, or a toolbar that appears above the table |
 | quick navigation | `CommandPalette` on ⌘K | a mega menu |
@@ -82,9 +87,11 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 
 ## 4. Layout
 
-- App shell: `Shell` = 220px glass `Sidebar` | main column (28px side padding) | optional 300px glass right rail for properties.
+- App shell: `Shell` = 220px glass `Sidebar` | main column (24px side padding) | optional 300px glass right rail for properties.
 - Sidebar: brand, main pages, projects (8px colour squares), saved views, then workspace settings pushed to the bottom (`NavGroup end`). Only alerts get a filled count bubble.
-- Content is always on white `Card`s with `--shadow-card`, gap 12 to 22px, on the bloomed canvas.
+- Content is always on white `Card`s with `--shadow-card`, 16px apart, on the bloomed canvas.
+- Lists that need no column headings: `Card flush` + `ListGroup` + `ListRow` (`om-group`, `om-row`). Leading glyphs go in the row's 16px slot. Use `om-table` when columns need headings.
+- Borders: `--line` for the edge of a surface, `--line-soft` between rows, `--line-strong` around anything you can press or type in.
 - Page recipes (list, detail, settings, dashboard, phone) are in `docs/patterns.md`. Follow them before inventing a layout.
 - Public pages (a store, docs, a landing): `TopBar` + `Container` (1160px), comfortable density, a two-column layout with a 360px side column for install/stats/details. See `examples/brewhunt.html`.
 - Mobile: one column, 16px cards, actions docked at the bottom in a glass bar (`om-dock`), 44px touch targets.
@@ -107,7 +114,7 @@ They stay real links: Cmd/Ctrl-click and middle-click open a new tab, and the cu
 
 ## 7. Before you finish, check
 
-Run `node scripts/check.mjs src` (from an installed copy: `node omakase/scripts/check.mjs src`). It flags pills, grey fills, dark blocks, side sheets, gradients, hard-coded colours and emoji. Then:
+Run `node scripts/check.mjs src` (from an installed copy: `node omakase/scripts/check.mjs src`). It flags pills, grey fills, dark blocks, side sheets, gradients, hard-coded colours, spacing between the steps and emoji. Then:
 
 1. No element looks like a pill/badge/tag. Search your code for `rounded-full`, `badge`, `chip`, `pill`, `tag`.
 2. Exactly one primary (ultramarine) button per view.
@@ -115,8 +122,9 @@ Run `node scripts/check.mjs src` (from an installed copy: `node omakase/scripts/
 4. Every colour, radius and shadow comes from a token.
 5. Counts and progress use ratio bars with plain-text numbers.
 6. Copy is sentence case, verb-first, says what happens.
-7. Compare your screen with `docs/screenshots/`: same calm density, white cards on the bloomed canvas.
-8. Switch `data-theme` to `dark` and look again: nothing should disappear (icons, borders, marks).
+7. Every gap answers together (8), side by side (16) or separate (24); text starts on one edge down the page; rows in a list are equally tall.
+8. Compare your screen with `docs/screenshots/`: same calm density, white cards on the bloomed canvas.
+9. Switch `data-theme` to `dark` and look again: nothing should disappear (icons, borders, marks).
 
 ## 8. Versions and updates
 

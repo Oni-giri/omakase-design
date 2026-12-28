@@ -28,6 +28,12 @@ const rules = [
     test: (l) => /<img[^>]+icons\/[a-z-]+\.svg/.test(l) },
   { id: 'emoji', msg: 'Emoji in UI. Use an icon from omakase/icons or plain text.',
     test: (l) => /\p{Extended_Pictographic}/u.test(l) },
+  { id: 'off-scale', msg: 'Spacing between the steps. Use 4, 8, 12, 16, 24, 32 or 48 (together 8, side by side 16, separate 24), or a token.',
+    test: (l) => {
+      const ok = new Set([0, 1, 2, 4, 8, 12, 16, 24, 32, 48]);
+      const css = [...l.matchAll(/\b(?:padding|margin|gap|rowGap|columnGap|row-gap|column-gap)[A-Za-z-]*["']?\s*:\s*(["'`][^"'`]*["'`]|[^;,}"'`]+)/g)].flatMap((m) => m[1].includes('calc') ? [] : [...m[1].matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)(?:px)?(?![\w.%])/g)].map((n) => +n[1]));
+      return css.some((n) => !ok.has(n)) || /\b(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?:0\.5|1\.5|2\.5|3\.5|5|7|9|10|11|\[\d*[^\]]*\])(?![\w.])/.test(l.replace(/\[(?:0|1|2|4|8|12|16|24|32|48)px\]/g, ''));
+    } },
 ];
 
 const hits = [];

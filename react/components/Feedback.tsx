@@ -74,10 +74,10 @@ export function InlineAlert({ title, children, actions }: { title: React.ReactNo
   return (
     <div className="om-alert" role="alert">
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" style={{ flex: 'none', marginTop: 1, color: 'var(--text-danger)' }}><circle cx="8" cy="8" r="6" /><path d="M8 4.5v4M8 10.8v.4" /></svg>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <strong style={{ fontWeight: 600 }}>{title}</strong>
         {children && <span style={{ color: 'var(--ink-2)' }}>{children}</span>}
-        {actions && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>{actions}</div>}
+        {actions && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>{actions}</div>}
       </div>
     </div>
   );
@@ -85,7 +85,7 @@ export function InlineAlert({ title, children, actions }: { title: React.ReactNo
 
 /** One calm sentence in a dashed box, with an optional action. */
 export function EmptyState({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
-  return <div className="om-empty" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><span style={{ flex: 1 }}>{children}</span>{action}</div>;
+  return <div className="om-empty" style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}><span style={{ flex: 1 }}>{children}</span>{action}</div>;
 }
 
 export interface Step { label: React.ReactNode; state: 'done' | 'now' | 'todo'; time?: string; /** 0 to 100, shown under the current step */ progress?: number }
@@ -96,7 +96,7 @@ export function RunSteps({ steps, label = 'Run steps' }: { steps: Step[]; label?
       {steps.map((s, i) => (
         <li key={i} className={cx('om-step', s.state === 'now' && 'om-step-now', s.state === 'todo' && 'om-step-todo')}>
           {s.state === 'now' ? <span className="om-spin-d" aria-hidden="true" /> : <StatusGlyph status={s.state === 'done' ? 'done' : 'open'} />}
-          <span style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minWidth: 0 }}>
             {s.label}
             {s.state === 'now' && s.progress != null && (
               <span className="om-ratio" style={{ width: '100%', maxWidth: 320 }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.progress)}>
@@ -118,7 +118,7 @@ export function ActivityItem({ glyph, children, reference, time, unread }: { gly
       {glyph}<span style={{ flex: 1, minWidth: 0 }}>{children}</span>
       {reference && <span className="om-mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{reference}</span>}
       <span style={{ fontSize: 12, color: 'var(--ink-subtle)', minWidth: 64, textAlign: 'right' }}>{time}</span>
-      {unread ? <span className="om-unread" role="img" aria-label="Unread" /> : <span style={{ width: 7 }} />}
+      {unread ? <span className="om-unread" role="img" aria-label="Unread" /> : <span style={{ width: 8 }} />}
     </li>
   );
 }

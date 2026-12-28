@@ -10,20 +10,20 @@
      Sample data. Switch data-theme on <html> to "dark" or "auto" to see the dark theme. -->
 <body class="om-app om-canvas om-comfy" style="background-attachment:fixed">
 <header class="om-topbar">
-  <a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)"><span class="om-tile" style="--t:var(--bloom-sun);width:32px;height:32px;font-size:12px;border-radius:9px" aria-hidden="true">bh</span><span style="font-weight:600;font-size:16px">Brewhunt</span></a>
-  <nav aria-label="Main" style="display:flex;gap:20px">
+  <a href="#" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)"><span class="om-tile" style="--t:var(--bloom-sun);width:32px;height:32px;font-size:12px;border-radius:9px" aria-hidden="true">bh</span><span style="font-weight:600;font-size:16px">Brewhunt</span></a>
+  <nav aria-label="Main" style="display:flex;gap:24px">
     <a class="om-toplink" href="#" aria-current="page">Discover</a><a class="om-toplink" href="#">New this week</a><a class="om-toplink" href="#">Trending</a><a class="om-toplink" href="#">Categories</a>
   </nav>
   <div style="flex:1"></div>
   <label class="om-search" style="min-height:40px;box-shadow:none;width:300px"><svg class="om-ic" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search 7,912 packages" aria-label="Search packages"><kbd class="om-kbd">/</kbd></label>
 </header>
 
-<main class="om-container" style="display:flex;flex-direction:column;gap:28px;padding-top:28px;padding-bottom:56px">
+<main class="om-container" style="display:flex;flex-direction:column;gap:32px;padding-top:32px;padding-bottom:48px">
   <nav class="om-crumbs" aria-label="Breadcrumb"><a href="#">Discover</a><span aria-hidden="true">/</span><a href="#">Command line</a><span aria-hidden="true">/</span><span aria-current="page">ripgrep</span></nav>
 
-  <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start">
-    <div style="display:flex;flex-direction:column;gap:22px;min-width:0">
-      <header style="display:flex;gap:18px;align-items:flex-start">
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:24px;min-width:0">
+      <header style="display:flex;gap:16px;align-items:flex-start">
         <span class="om-tile om-tile-lg" style="--t:var(--project-sky)" aria-hidden="true">rg</span>
         <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
           <h1 class="om-page-t om-page-t-lg">ripgrep</h1>
@@ -55,7 +55,7 @@ rg -i todo src/ --glob '!*.test.ts'</pre>
 
     <aside style="display:flex;flex-direction:column;gap:16px">
       <section class="om-card">
-        <div class="om-card-b" style="display:flex;flex-direction:column;gap:14px">
+        <div class="om-card-b" style="display:flex;flex-direction:column;gap:16px">
           <span class="om-label">Install</span>
           <div class="om-code"><span class="om-code-p" aria-hidden="true">$</span><code class="om-code-t">brew install ripgrep</code><button type="button" class="om-code-b">Copy</button></div>
           <span class="om-hint">Bottles for macOS 13 to 15 (Apple silicon and Intel) and Linux.</span>
@@ -63,7 +63,7 @@ rg -i todo src/ --glob '!*.test.ts'</pre>
       </section>
       <section class="om-stat">
         <span class="om-stat-k">Installs in the last 30 days</span>
-        <div style="display:flex;align-items:flex-end;gap:14px"><span class="om-stat-v">182,430</span><svg class="om-spark" width="140" height="32" viewBox="0 0 140 32" aria-hidden="true"><polyline points="0.0,30.0 12.7,25.8 25.5,27.2 38.2,21.6 50.9,23.0 63.6,17.4 76.4,14.6 89.1,16.0 101.8,10.4 114.5,6.2 127.3,7.6 140.0,2.0"/><circle cx="140.0" cy="2.0" r="2.5"/></svg></div>
+        <div style="display:flex;align-items:flex-end;gap:16px"><span class="om-stat-v">182,430</span><svg class="om-spark" width="140" height="32" viewBox="0 0 140 32" aria-hidden="true"><polyline points="0.0,30.0 12.7,25.8 25.5,27.2 38.2,21.6 50.9,23.0 63.6,17.4 76.4,14.6 89.1,16.0 101.8,10.4 114.5,6.2 127.3,7.6 140.0,2.0"/><circle cx="140.0" cy="2.0" r="2.5"/></svg></div>
         <span class="om-stat-d">Up 6% on the previous 30 days · rank 41 of 7,912</span>
       </section>
       <section class="om-card">
@@ -78,7 +78,7 @@ rg -i todo src/ --glob '!*.test.ts'</pre>
     </aside>
   </div>
 
-  <section style="display:flex;flex-direction:column;gap:14px" aria-labelledby="new">
+  <section style="display:flex;flex-direction:column;gap:16px" aria-labelledby="new">
     <div style="display:flex;align-items:baseline;gap:12px"><h2 id="new" class="om-section-t">New this week</h2><span class="om-hint">Added to Homebrew in the last 7 days</span><a class="om-link" href="#" style="margin-left:auto;font-size:14px">See all</a></div>
     <div class="om-grid">
         <a class="om-card om-card-link" href="#">

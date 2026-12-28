@@ -32,7 +32,7 @@ export function DetailPage() {
         rail={
           <>
             <div>
-              <h2 className="om-section-t" style={{ fontSize: 13, marginBottom: 6 }}>Properties</h2>
+              <h2 className="om-rail-t">Properties</h2>
               <Prop k="Status"><StatusGlyph status="review">In review</StatusGlyph></Prop>
               <Prop k="Priority"><Priority level="urgent" showLabel /></Prop>
               <Prop k="Labels"><Mark kind="bug">bug</Mark></Prop>
@@ -49,13 +49,13 @@ export function DetailPage() {
           title="Retry with backoff when RPC returns 429"
           actions={<Segmented label="View as" value={view} onChange={setView} options={[{ key: 'you', label: 'You' }, { key: 'impl', label: 'Implementer' }, { key: 'rev', label: 'Reviewer' }]} />}
         >
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, fontSize: 13, color: 'var(--ink-subtle)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, fontSize: 13, color: 'var(--ink-subtle)' }}>
             <StatusGlyph status="review">In review</StatusGlyph><Priority level="urgent" showLabel /><Mark kind="bug">bug</Mark><span>Round 3 of 6</span>
           </div>
         </PageHeader>
 
         <Card title="Current round · Round 3" meta={<span className="om-mono" style={{ fontSize: 12.5 }}>impl-claude</span>} actions={<Button size="sm">View job #482</Button>}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               <RatioBar segments={[{ value: 6, kind: 'pass' }]} label="Public 6 of 6" />
               <RatioBar segments={[{ value: 7, kind: 'pass' }, { value: 2, kind: 'fail' }]} label="Hidden 7 of 9" />
@@ -68,7 +68,7 @@ export function DetailPage() {
               { label: 'Destroy the container', state: 'todo' },
             ]} />
             <Panel>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <Field id="fb" label="New findings" hint="Describe behaviour, never name a hidden test."><Textarea id="fb" rows={2} placeholder="One finding per line" /></Field>
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center' }}>
                   <span className="om-hint" style={{ marginRight: 'auto' }}>All tests passed and no blocking findings are open.</span>
@@ -85,7 +85,7 @@ export function DetailPage() {
         </InlineAlert>
 
         <Card title="Activity" flush>
-          <ul style={{ listStyle: 'none', margin: 0, padding: '4px 0' }}>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             <ActivityItem glyph={<StatusGlyph status="returned" />} reference="HLD-29" time="1 h ago" unread>CI job #481 failed 2 hidden tests; sent to the reviewer</ActivityItem>
             <ActivityItem glyph={<StatusGlyph status="done" />} reference="CI" time="5 h ago"><span className="om-mono">umbrel-act</span> is back online</ActivityItem>
           </ul>

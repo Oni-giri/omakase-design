@@ -7,10 +7,11 @@ Start from one of these before inventing a layout. All pages sit in `Shell` (sid
 Reference: `examples/app.html`, `docs/screenshots/list-page.png`.
 
 1. Header row: page title (20px) left; search/⌘K trigger and the one primary button ("New …") right.
-2. "Needs you": a section title with a muted hint, then a grid of cards (min 320px) for items that wait on the person. Each card: StatusGlyph + mono ID, title, one line or a RatioBar, one or two buttons. If nothing waits, an `EmptyState` sentence. Optional `Segmented` switch to an Activity feed.
+2. "Needs you" (skip it when the list itself starts with a "Needs you" group): a section title with a muted hint, then a grid of cards (min 320px) for items that wait on the person. Each card: StatusGlyph + mono ID, title, one line or a RatioBar, one or two buttons. If nothing waits, an `EmptyState` sentence. Optional `Segmented` switch to an Activity feed.
 3. One card holding the list: `StatusTabs` → filter bar (Filter button, active `FilterCondition`s, dashed "Save as view", Sort/Group on the right) → `om-table` → a footer strip of keyboard shortcuts on `surface-sunken`.
-4. Rows: checkbox, priority glyph, mono ID, title (500 weight), up to two Marks; then status, ratio bar with numbers, other plain-text columns, relative time. The whole row is clickable.
-5. Selecting rows shows the `BulkBar` floating at the bottom centre.
+4. Or, for a list without column headings: `ListGroup`s by status and one-line `ListRow`s, all 44px tall. If a row has more to say, it says it on the detail page.
+5. Rows: checkbox, priority glyph, mono ID, title (500 weight), up to two Marks; then status, ratio bar with numbers, other plain-text columns, relative time. The whole row is clickable.
+6. Selecting rows shows the `BulkBar` floating at the bottom centre.
 
 ## Detail page
 

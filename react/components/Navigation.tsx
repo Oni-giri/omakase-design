@@ -105,7 +105,7 @@ export function CommandPalette({ open, onClose, groups, placeholder = 'Type a co
     <div className="om-overlay om-overlay-top" {...scrim}>
       <FocusGuard dialog={ref} at="start" />
       <div ref={ref} className="om-palette" role="dialog" aria-modal="true" aria-label="Command palette" tabIndex={-1} onKeyDown={onKey} onClick={stopClick}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', borderBottom: '1px solid var(--line-soft)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', borderBottom: '1px solid var(--line-soft)' }}>
           <input ref={input} className="om-palette-in" placeholder={placeholder} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Command"
             role="combobox" aria-expanded="true" aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={flat[i] ? optionId(i) : undefined} />
           <kbd className="om-kbd">Esc</kbd>
