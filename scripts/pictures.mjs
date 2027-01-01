@@ -54,7 +54,7 @@ const charts = columns('<h3>Is it above last week?</h3><div class="bars"></div><
 const lights = html(`<div class="pic">${S.map((s) => `<div>${frame('EdgeLight', s + '-light', 1000, 712)}</div>`).join('')}</div>`, `.pic { inline-size: 1600px; block-size: 1148px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .pic > div { overflow: hidden; border-radius: 20px; block-size: 568px } .pic iframe { zoom: .797 }`);
 const one = (part, theme) => html(`<div class="pic">${frame(part, theme, 1360, 850)}</div>`, `.pic { inline-size: 1360px; block-size: 850px; border-radius: 20px } .pic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px #80808059 }`);
 
-const pictures = { 'opening-light': opening('light'), 'opening-dark': opening('dark'), ...Object.fromEntries(S.map((s) => [s, style(s)])), markup, charts, lights, assistant: one('Chat', 'studio-light'), page: one('Website', 'grove-light') };
+const pictures = { 'opening-light': opening('light'), 'opening-dark': opening('dark'), ...Object.fromEntries(S.map((s) => [s, style(s)])), markup, charts, lights, assistant: one('Chat', 'studio-light'), page: one('../landings/cut-paper', 'grove-light') };
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 for (const [n, s] of Object.entries(pictures)) {
   if (only && !n.startsWith(only)) continue;

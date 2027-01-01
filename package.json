@@ -1,6 +1,6 @@
 {
   "name": "omakase-design",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Omakase: a design system for tools people work in all day and the public pages that introduce them. One set of parts, four styles, light and dark.",
   "type": "module",
   "files": [

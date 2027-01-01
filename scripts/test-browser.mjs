@@ -23,6 +23,8 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
 const problems = [];
 let seen = 0;
 const jobs = pages.flatMap((f) => themes.flatMap((theme) => [1280, 390].map((width) => [f, theme, width])));
+// An opening drawn for one product comes in one theme.
+if (!only || 'landings'.startsWith(only)) for (const f of readdirSync(new URL('examples/landings/', root)).filter((x) => x.endsWith('.html'))) for (const width of [1280, 390]) jobs.push(['../landings/' + f, 'grove-light', width]);
 await Promise.all(Array.from({ length: 8 }, async () => { for (let job; (job = jobs.shift());) {
   const [f, theme, width] = job;
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' }), say = (m) => problems.push(`${f.slice(0, -5)}, ${theme}, ${width}px: ${m}`);

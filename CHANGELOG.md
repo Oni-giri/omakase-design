@@ -4,6 +4,22 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 
 **For agents updating an app:** read every entry newer than the version in the app's `omakase/VERSION`, oldest first, and apply its **Upgrade steps**. Then run `node omakase/scripts/check.mjs src` and look at the app in light and dark. An app on 0.x does not move to 1.0 in an ordinary update, see [`docs/upgrade-1.0.md`](docs/upgrade-1.0.md).
 
+## [1.0.1] — 2027-01-01
+
+### Changed
+- `Hero`, `SiteNav` and the product picture under them have a new layout. The bar runs across the page instead of floating in a capsule, the title stands on the left with the sentence and button beside it, and the product runs off the right edge.
+- In Atlas, the opening lines up with the rest of the page again.
+
+### Added
+- `examples/landings/cut-paper.html`, an opening drawn for Grove.
+- A new readme, with pictures made by `npm run pictures`.
+
+### Removed
+- `om-hero-art`, the small drawing above the title.
+
+### Upgrade steps
+1. Remove any `<svg class="om-hero-art">`. Nothing replaces it. The rest of the markup stays the same.
+
 ## [1.0.0] — 2027-01-01
 
 A new design under the same name. It replaces everything in 0.x.

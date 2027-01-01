@@ -46,7 +46,7 @@ Generated from `docs/components/`. Open a part's own page for its markup, its op
 | [SendWithUndo](components/SendWithUndo.md) | A few seconds to change your mind about something that cannot be taken back, such as an email. |
 | [Sidebar](components/Sidebar.md) | The main navigation of a workspace: places first, then saved views, then people. |
 | [SiteFooter](components/SiteFooter.md) | Closes a public page with the name and the links people look for at the bottom. |
-| [SiteNav](components/SiteNav.md) | The floating bar at the top of a public page: the name, a few places, one action. |
+| [SiteNav](components/SiteNav.md) | The bar at the top of a public page: the name on the left, a few places in the middle, one action on the right. |
 | [Source](components/Source.md) | Proof beside a claim. It names where a sentence comes from, right after the sentence. |
 | [Space](components/Space.md) | Three distances and three lines cover almost every layout. Use them before you reach for a number. |
 | [Status](components/Status.md) | Says where something stands. Each tone has its own shape, so it reads without colour. |

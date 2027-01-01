@@ -56,11 +56,11 @@ Questions and answers, sources, documents beside the conversation, and five seco
 
 ### Public pages
 
-A navigation bar, an opening, features, questions and a footer. The product is the picture.
+Everything a landing page needs, and room for a picture of your own. This opening is cut from paper, for Grove.
 
-![A public page in Grove, with the product under the headline](docs/pictures/page.png)
+![A landing page with hills, trees and a sun cut from paper, and the product standing between the hills](docs/pictures/page.png)
 
-For a darker opening, each style has its own light. Nothing here moves.
+For a dark opening, each style has its own light. Nothing here moves.
 
 ![The same dark opening in the four styles: a spotlight, blue beams, a green sun and lit orange steps](docs/pictures/lights.png)
 
@@ -75,7 +75,7 @@ For a darker opening, each style has its own light. Nothing here moves.
 **It probably isn't, if you want**
 
 - to design every detail yourself
-- a brand that is playful, or heavy on pictures
+- loud, decorated screens
 - ready-made React components today. They come in 1.1; until then a React app uses the same markup
 
 ## Use it
