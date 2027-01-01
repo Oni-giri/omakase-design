@@ -10,7 +10,7 @@ Read this file, then `docs/principles.md`. `docs/components.md` lists every part
 | --- | --- |
 | Any HTML | `<link rel="stylesheet" href="omakase/css/omakase.css">`, `<html data-theme="studio-light">`, `<body class="om-app">` |
 | Vite, webpack, Astro | `import './omakase/css/omakase.css'` once, in the entry file. The bundler finds the fonts |
-| React | The same stylesheet and the same markup, with `className`. Typed components are on their way for 1.0 |
+| React | The same stylesheet and the same markup, with `className`. Ready-made React components come in 1.1 |
 | Tailwind v3 | Also `presets: [require('./omakase/tokens/tailwind.preset.cjs')]` |
 | Tailwind v4 | `@import "tailwindcss"; @import "./omakase/css/omakase.css"; @import "./omakase/tokens/tailwind-v4.css";` |
 

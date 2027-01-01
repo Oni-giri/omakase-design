@@ -49,6 +49,7 @@ write('tokens/tailwind-v4.css', `${banner}/* Tailwind v4: import it after css/om
 // 4. What the style check knows: every class and variable that exists.
 const css = read('css/components.css') + tokens;
 const js = read('js/omakase.js');
+if (!js.includes(`VERSION = '${version}'`)) { console.log(`js/omakase.js says another version than package.json (${version}).`); process.exitCode = 1; }
 const set = (re, s) => [...s.matchAll(re)].map((m) => m[1]);
 const classes = [...new Set([...set(/\.(om-[a-zA-Z0-9-]+)/g, css), ...set(/["'` .](om-[a-zA-Z0-9-]+)/g, js)])].sort();
 const variables = [...new Set(set(/(--om-[a-zA-Z0-9-]+)/g, css).concat(set(/(--om-[a-zA-Z0-9-]+)/g, js)))].sort();

@@ -1,6 +1,6 @@
 # Omakase
 
-*The chef chooses.* A design system for tools people work in all day and the public pages that introduce them. One set of parts, four styles, each in light and dark. Plain HTML and CSS, with no dependencies.
+*The chef chooses.* A design system for tools people work in all day and the public pages that introduce them. One set of parts, four styles, each in light and dark. Plain HTML and CSS, with no dependencies. Ready-made React components come in 1.1.
 
 | Studio | Signal, dark |
 | --- | --- |
@@ -8,7 +8,7 @@
 | **Atlas** | **Grove** |
 | ![The same workspace in Atlas](docs/screenshots/workspace-atlas.png) | ![A public page in Grove](docs/screenshots/website-grove.png) |
 
-> **This is 1.0 in the making.** It is another design than 0.x. The React components are still to come. Apps on 0.x stay there until you move them, see [`docs/upgrade-1.0.md`](docs/upgrade-1.0.md).
+> **1.0 is another design than 0.x.** Apps on 0.x stay there until you move them, see [`docs/upgrade-1.0.md`](docs/upgrade-1.0.md).
 
 ## Look at it
 
@@ -62,4 +62,4 @@ npm run build
 npm run verify                                        # every part, eight themes, two widths
 ```
 
-To release: add an entry with its upgrade steps at the top of `CHANGELOG.md`, set `version` in `package.json`, build, verify, commit, then tag **without a leading v**: `git tag 1.0.0 && git push --tags`. Installers from 0.x look for `v` tags only, which keeps apps on 0.x where they are.
+To release: add an entry with its upgrade steps at the top of `CHANGELOG.md`, set the version in `package.json` and `js/omakase.js`, build, verify, commit, then tag **without a leading v**: `git tag 1.0.0 && git push origin 1.0.0`. Installers from 0.x look for `v` tags only, which keeps apps on 0.x where they are.

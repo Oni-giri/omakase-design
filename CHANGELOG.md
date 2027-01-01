@@ -4,7 +4,7 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 
 **For agents updating an app:** read every entry newer than the version in the app's `omakase/VERSION`, oldest first, and apply its **Upgrade steps**. Then run `node omakase/scripts/check.mjs src` and look at the app in light and dark. An app on 0.x does not move to 1.0 in an ordinary update, see [`docs/upgrade-1.0.md`](docs/upgrade-1.0.md).
 
-## [1.0.0-alpha.1], not released
+## [1.0.0] — 2027-01-01
 
 A new design under the same name. It replaces everything in 0.x.
 
@@ -22,7 +22,7 @@ A new design under the same name. It replaces everything in 0.x.
 - Releases from 1.0 on are tagged without a leading `v`. Installers already copied into apps look for `v` tags, so those apps stay on 0.x until someone moves them.
 
 ### Removed
-- The 0.x React components. New ones come before 1.0.0.
+- The 0.x React components. New ones come in 1.1; until then a React app uses the same markup with `className`.
 - The corner blooms, the glass, and the parts listed at the end of the table in `docs/upgrade-1.0.md`.
 
 ### Upgrade steps
