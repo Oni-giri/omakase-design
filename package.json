@@ -25,7 +25,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/test-browser.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "pictures": "node scripts/pictures.mjs"
   },
   "devDependencies": {
     "axe-core": "4.10.3",
