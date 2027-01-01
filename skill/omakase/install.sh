@@ -11,7 +11,7 @@ REPO="${OMAKASE_REPO:-https://github.com/Oni-giri/omakase-design}"
 REF="${OMAKASE_REF:-}"
 if [ -z "$REF" ]; then
   REF="$(git ls-remote --tags --refs "$REPO" | sed 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
-  if [ -z "$REF" ]; then echo "Omakase has no release from 1.0 on yet. Name a branch or a tag: OMAKASE_REF=<name> bash install.sh" >&2; exit 1; fi
+  if [ -z "$REF" ]; then REF="main"; echo "1.0 is not released yet, so this installs the newest work from main."; fi
 fi
 if [ $# -ge 1 ]; then TARGET="$1"; elif [ -d src ]; then TARGET="src/omakase"; else TARGET="omakase"; fi
 
