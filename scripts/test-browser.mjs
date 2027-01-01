@@ -1,47 +1,41 @@
-// Dev-only: runs tests/browser/*.test.ts in headless Chromium (npm run test:browser), for what jsdom cannot show:
-// Tab order, inert, stacking and layout. Needs the devDependencies and a Chromium for playwright-core
-// (npx playwright-core install chromium, once). The scenes page is bundled with esbuild and served on 127.0.0.1;
-// the page may load nothing from anywhere else.
+// Opens every example in all eight themes, on a desktop and on a phone. Fails on a script error, a missing file,
+// a page that scrolls sideways, or an accessibility problem. Once: npx playwright-core install chromium
 import { createServer } from 'node:http';
-import { readFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { extname } from 'node:path';
+import { chromium } from 'playwright-core';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
-const out = `${root}node_modules/.cache/omakase-browser`;
-const dir = `${root}tests/browser`;
-const tests = readdirSync(dir).filter((f) => /\.test\.ts$/.test(f));
-rmSync(out, { recursive: true, force: true });
-// scenes.js and second.js are bundled apart, so the page holds two copies of Omakase (and of React), as an app and a
-// micro-frontend would.
-for (const name of ['scenes', 'second']) {
-  await build({
-    entryPoints: [`${dir}/${name}.tsx`], outfile: `${out}/${name}.js`, bundle: true, platform: 'browser', format: 'iife', target: 'es2022',
-    jsx: 'automatic', define: { 'process.env.NODE_ENV': '"development"' }, sourcemap: 'inline', logLevel: 'warning',
-  });
-}
-await build({
-  entryPoints: tests.map((f) => `${dir}/${f}`), outdir: out, outExtension: { '.js': '.mjs' },
-  bundle: true, platform: 'node', format: 'esm', target: 'node22', packages: 'external', sourcemap: 'inline', logLevel: 'warning',
-});
-
-const page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Omakase browser tests</title>'
-  + '<link rel="stylesheet" href="/css/omakase.css"></head><body class="om-app"><div id="root"></div><script src="/scenes.js"></script><script src="/second.js"></script></body></html>';
-const types = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
-const server = createServer((req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname));
-  const file = /^\/(scenes|second)\.js$/.test(path) ? `${out}${path}` : /^\/(css|fonts)\/[\w.-]+$/.test(path) ? join(root, path) : null;
-  if (path === '/') { res.writeHead(200, { 'content-type': 'text/html' }).end(page); return; }
-  if (!file || !existsSync(file)) { res.writeHead(404).end(); return; }
-  res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
-});
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const url = `http://127.0.0.1:${server.address().port}/`;
-
-const files = tests.map((f) => `${out}/${f.replace(/\.ts$/, '.mjs')}`);
-const child = spawn(process.execPath, ['--enable-source-maps', '--test', '--test-concurrency=1', '--test-timeout=150000', ...files],
-  { stdio: 'inherit', cwd: root, env: { ...process.env, OMAKASE_TEST_URL: url } });
-const timer = setTimeout(() => child.kill('SIGKILL'), 180000);
-child.on('exit', (code) => { clearTimeout(timer); server.close(); process.exit(code ?? 1); });
+const root = new URL('..', import.meta.url);
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+const server = createServer((q, r) => {
+  const path = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1);
+  if (path === 'favicon.ico') { r.writeHead(204).end(); return; }
+  try { const body = readFileSync(new URL(path, root)); r.writeHead(200, { 'content-type': types[extname(path)] || 'text/plain' }).end(body); } catch { r.writeHead(404).end(); }
+}).listen(0, '127.0.0.1');
+await new Promise((ok) => server.once('listening', ok));
+const base = `http://127.0.0.1:${server.address().port}/`;
+const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const { themes } = JSON.parse(readFileSync(new URL('scripts/known.json', root), 'utf8'));
+const only = process.argv[2];
+const pages = readdirSync(new URL('examples/components/', root)).filter((f) => f.endsWith('.html') && (!only || f.startsWith(only)));
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const problems = [];
+let seen = 0;
+const jobs = pages.flatMap((f) => themes.flatMap((theme) => [1280, 390].map((width) => [f, theme, width])));
+await Promise.all(Array.from({ length: 8 }, async () => { for (let job; (job = jobs.shift());) {
+  const [f, theme, width] = job;
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' }), say = (m) => problems.push(`${f.slice(0, -5)}, ${theme}, ${width}px: ${m}`);
+  page.on('pageerror', (e) => say(e.message)); page.on('response', (r) => r.status() >= 400 && say(`${r.status()} ${r.url()}`));
+  await page.goto(`${base}examples/components/${f}?theme=${theme}`, { waitUntil: 'load' }); await page.waitForTimeout(150);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (over > 0) say(`scrolls sideways by ${over}px`);
+  if (width === 1280) {
+    await page.evaluate(axe);
+    for (const v of await page.evaluate(() => window.axe.run('.om-app', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] }).then((r) => r.violations.map((x) => `${x.id} (${x.nodes.length}), ${x.nodes[0].html.slice(0, 110)}`)))) say(v);
+  }
+  seen++; await page.close();
+} }));
+await browser.close(); server.close();
+if (problems.length) { console.log([...new Set(problems)].join('\n')); console.log(`\n${problems.length} problem(s) in ${seen} views.`); process.exit(1); }
+console.log(`${seen} views: ${pages.length} parts, ${themes.length} themes, two widths. No problems.`);

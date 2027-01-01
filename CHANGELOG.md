@@ -1,8 +1,32 @@
 # Changelog
 
-Every release of Omakase, newest first. Versions follow [semantic versioning](https://semver.org): a patch (0.2.**1**) changes how things look without touching app code; a minor (0.**3**.0) adds things and may ask for small code changes, listed under **Upgrade steps**; a major (**1**.0.0) can break apps.
+Every release of Omakase, newest first. Versions follow [semantic versioning](https://semver.org).
 
-**For agents updating an app:** read every entry newer than the version in your app's `omakase/VERSION`, oldest first, and apply each **Upgrade steps** list to the app's code. Then run `node omakase/scripts/check.mjs src` and look at the app in both themes.
+**For agents updating an app:** read every entry newer than the version in the app's `omakase/VERSION`, oldest first, and apply its **Upgrade steps**. Then run `node omakase/scripts/check.mjs src` and look at the app in light and dark. An app on 0.x does not move to 1.0 in an ordinary update, see [`docs/upgrade-1.0.md`](docs/upgrade-1.0.md).
+
+## [1.0.0-alpha.1], not released
+
+A new design under the same name. It replaces everything in 0.x.
+
+### Added
+- Four styles, Studio, Signal, Grove and Atlas, each in light and dark. The markup is the same in all of them.
+- Parts that were missing: charts that stay readable with a long list, conversation parts for assistants, and public pages.
+- `js/omakase.js` for icons, charts and following the system setting. It has no dependencies.
+- The style check names classes, variables, tones and themes that do not exist.
+- `npm run verify` opens every part in all eight themes, on a desktop and on a phone, and checks accessibility.
+- `examples/index.html` shows every part in any theme.
+
+### Changed
+- Every variable starts with `--om-`, so the system can live beside other styles.
+- The font is Geist, in the repo, instead of Inter and JetBrains Mono.
+- Releases from 1.0 on are tagged without a leading `v`. Installers already copied into apps look for `v` tags, so those apps stay on 0.x until someone moves them.
+
+### Removed
+- The 0.x React components. New ones come before 1.0.0.
+- The corner blooms, the glass, and the parts listed at the end of the table in `docs/upgrade-1.0.md`.
+
+### Upgrade steps
+1. Only when the person asks for it: follow `docs/upgrade-1.0.md`.
 
 ## [0.4.0] — 2026-12-28
 

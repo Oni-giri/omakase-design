@@ -1,103 +1,120 @@
-# Omakase — principles
+# Principles
 
-*The chef chooses.* An opinionated interface style for developer tools and personal apps: light, joyous and quiet, with the decisions already made (one accent, drawn glyphs, ratio bars, centred pop-ups) so a new app starts from a finished taste instead of a blank page. First drawn for Holdout, an issue tracker for coding agents; reused for every app after it. It should feel like a clean SF-style SaaS tool, never "vibecoded": no pastel pills, no grain, no heavy dark blocks, no side sheets.
+Omakase is a design system for tools people work in all day and the public pages that introduce them. It has one set of parts and four styles, each in light and dark.
 
-## Principles
+## Start here
 
-1. **Light canvas, colour at the corners.** The page is `canvas` (#F7F8FC) with four soft radial blooms in the corners: `bloom-sky` top-left, `bloom-pink` top-right, `bloom-sun` bottom-right, `bloom-mint` bottom-left, at 38 to 50% alpha (class `om-canvas`). Content always sits on crisp white `surface` cards. No texture of any kind: no grain, dots, grids or topographic lines.
-2. **Drawn glyphs, not pills.** Status is a 14px circle that fills as work moves forward, followed by plain text (`om-st`). One drawing has one meaning: a question mark asks you, a cross failed, an arrow goes back. A type (bug, feature) is a plain word. Counts and proportions are ratio bars (`om-ratio`). If you are about to draw a rounded box with text in it, use one of these instead.
-3. **Ratio bars scale.** A 6px bar shows proportions (passed vs failed, public vs sealed, done vs left) and works the same for 3 or 300 items. The numbers follow in plain text.
-4. **One accent.** Ultramarine `accent` (#3B5BFD) for the primary action, focus, selection and progress. Everything else is ink on white. Green `success` is reserved for Accept, rose for failure and urgent.
-5. **Colour is for status, and never alone.** Status glyphs, ratio bars, the sealed hatch and the project squares have colour. Icons and text are ink. No tinted row backgrounds per status, no coloured cards. Every colour that carries meaning comes with a shape or a word: glyphs differ in drawing, ratio bars carry their numbers in text.
-6. **Centered, never sideways.** Pop-ups open centered over a scrim. No side sheets or drawers.
-7. **Glass only for chrome.** The sidebar, properties rail and phone dock are 58% white with a 16px blur over the blooms. Cards are never glass.
-8. **Not grey.** Avoid large grey fills: strips, tab bars and footers are white or `surface-sunken` at most; hover is a faint blue wash (`accent-wash`), not grey.
+1. Load `css/omakase.css`. It holds the fonts, the tokens and every part. Add `js/omakase.js` if you need icons or charts. Every token in `tokens/tokens.json` is a CSS variable with the same name: `om-surface` is `--om-surface`.
+2. Put `om-app` on the root and choose a style and mode in one attribute.
+
+```html
+<html data-theme="studio-light">
+  <body class="om-app" data-density="compact">
+```
+
+3. Build from the components. Write your own CSS only for layout, and use tokens in it.
+
+Themes are `studio`, `signal`, `grove` and `atlas`, each with `-light` or `-dark`. To follow the reader's setting, call `Omakase.theme(document.documentElement, 'studio', 'auto')`.
+
+Everything is plain HTML and CSS. There is no framework to install, and it works inside React, Vue or a server template: copy the markup and keep the classes.
+
+## Choose a style
+
+| Style | Character | Choose it for |
+| --- | --- | --- |
+| Studio | Black on white, flat marks, hatching for what is open | The default. Internal tools and workspaces |
+| Signal | Cool blue, tints with a bright edge | Dashboards and monitoring |
+| Grove | Greens and one orange, gradients, round corners | Products clients see |
+| Atlas | Ink, slate and ember, square slabs, mono figures | Dense, technical or editorial work |
+
+Pick one per product and keep it. The markup never changes between styles, so a product can move later by changing one attribute.
 
 ## Colour
 
-- Grounds: `canvas` (page), `surface` (cards), `surface-sunken` (footers, inner panels), `glass` (chrome).
-- Lines: `line` for card borders, `line-soft` for dividers inside cards, `line-strong` for field borders.
-- Text: `ink` (titles, main text), `ink-2` (table cells), `ink-muted` (supporting), `ink-subtle` (IDs, times, counts). All pass 4.5:1 on white and on the canvas.
-- Accent: `accent` fills, `accent-strong` for links and accent text, `accent-tint` and `accent-wash` for selection and hover.
-- Status: `status-spec` (slate, dashed), `status-open`, `status-progress` (blue), `status-review` (amber), `status-returned` (rose), `status-done` (emerald). Progress and returned differ in lightness as well as hue.
-- Data: `ratio-pass`, `ratio-fail`, `ratio-sealed` hatched with `ratio-sealed-light`, on `ratio-track`.
-- Status glyphs also use `accent` (needs you). `label-*` and `role-*` are old colours, kept so older apps don’t break.
-- Projects get a bright 8px square: `project-sky`, `project-pink`, `project-amber`.
-- There are no dark surfaces. Toasts and the bulk-action bar are white (`toast`) and float on `shadow-toast`.
+- Name the role, not the hue. `om-waiting` is amber in Studio, orange in Grove and ember in Atlas; it always means "waiting on someone".
+- Pages sit on `om-surface`. `om-soft` marks a quieter region, `om-hover` the pointer, `om-selected` the choice.
+- Text has three levels: `om-text`, `om-muted`, `om-subtle`. All three pass 4.5:1 on `om-surface`, `om-soft`, `om-hover` and `om-selected` in every theme.
+- The `om-cta-*` colours belong to `CallToAction` and nothing else.
+- `om-accent` belongs to the one primary action. Never use it for decoration or as a chart colour.
+- Set a tone with `data-tone` and let the part pick its colours. Tone names are fixed words: `blue` under way, `amber` waiting, `green` done, `red` late or broken, `purple` repeats, `neutral` no state.
+- Never let colour speak alone. Each status mark has its own shape, and a word or a figure stands beside it.
 
 ## Type
 
-Three sizes, two weights, one typeface. If two texts look different, there is a reason you can name.
+- One family, Omakase Geist (a renamed copy of Geist), in 400, 500, 600 and 700. Atlas sets figures, table heads and small labels in the mono stack.
+- Page title `om-title`, card title `om-heading`, running text `om-body`, text people read rather than scan `om-read`, labels `om-label`, captions `om-meta`, one large figure per card `om-value`.
+- Sentence case everywhere. Hierarchy comes from size and weight, never from capitals. Atlas is the one exception, for table heads and metric labels.
+- Figures that line up use `om-num`.
 
-| Size | For | Dense | Comfortable |
-| --- | --- | --- | --- |
-| `text-l` | the name of the page, a big number | 20/28 | 28/36 |
-| `text-m` | everything you read | 14/20 | 16/24 |
-| `text-s` | what you glance at (column names, counts, hints, types) and code | 12/16 | 14/20 |
+## Space, corners and depth
 
-- **400 to read, 600 to find.** 600 is for titles, row titles, buttons, names and the current item. Nothing else is bold, and there is no 500.
-- **Inter for people, JetBrains Mono for code.** Mono is for real code only: code, commits, branches, paths, commands, keys. Issue numbers and agents are names, so they are set in Inter (`om-id` for numbers).
-- Numbers that line up use tabular figures. Only titles are set tighter (−0.015em).
-- Both typefaces ship with the CSS (`fonts/`, variable WOFF2), so no page contacts a font service.
+- Three distances do most of the work: `om-gutter` from the edge of a page or pane, `om-pad` from the edge of a box, `om-gap` between neighbours. Between sections, `om-section-gap`. For the rest, `om-space-1` to `om-space-20` step by 4px.
+- One edge per column. The title, the text and every box start on the same line. Pull borderless buttons out by `om-bleed`, so the icon meets the edge and not its empty padding.
+- Lines have meanings: `om-line` separates, `om-edge` can be pressed, `om-field-line` can be typed in. Never swap them.
+- What belongs together sits closer than what does not. `Space` has the measures.
+- `data-density="compact"` for tools, `"comfortable"` for public pages and touch.
+- Corners grow with the part: `om-radius-xs` for a checkbox, `om-radius-sm` for a button, `om-radius-lg` for a card, `om-radius-xl` for a dialog. Do not set a corner by hand; each style has its own. When a box holds a button near its corner, the outer corner is the inner one plus the space between.
+- Separate with a hairline first, a quiet ground second, a shadow last. `om-shadow-lg` is only for things that float.
+- Focus is a solid 2px outline in `om-focus`, at least 3:1 on every ground.
 
-## Space, radius, depth
+## Make it obvious
 
-Nobody should have to choose a number. Ask what the space or the line is *for*; there is one answer to each question. (The idea is from everyday things: a good door shows where to push. Distance and lines are our door handles: they say what belongs together and what can be pressed, before anyone reads a word.)
+People should never have to work out what a thing is, or what it will do.
 
-**Space says how related two things are.**
+- **Look like what it does.** Only things that can be pressed have an edge or an arrow. Text that cannot be edited does not sit in a field.
+- **Answer every action.** If a press cannot work yet, keep it and do it next. If it cannot work at all, say why beside it.
+- **Keep what people made.** An edit adds a version; it never replaces one. If a step must replace something, say so first and offer Cancel.
+- **Show your proof.** When an answer states a fact people may act on, name its `Source` beside it.
+- **Stay still.** Never move what someone is reading.
+- **Prefer Undo to a warning.** Do it at once, then keep the way back open for eight seconds. If it cannot be undone, such as an email, wait five seconds before it happens.
+- **Do not offer what does nothing.** Leave out “New conversation” when one is already open and empty.
+- **Say it once.** If the heading says it, the title bar does not have to.
+- **Teach by showing.** What appears only under the pointer also shows on the selected item, and always on touch.
 
-| The two things… | Space | For example |
-| --- | --- | --- |
-| belong together | 8 | icon and text, two buttons, a label and its field |
-| sit side by side | 16 | two cards, two fields, two columns |
-| are separate | 24 | two sections, two groups in the rail |
+## Charts
 
-Inside a control the sides are 12. A heading and its rows, or two nav items, are a tight pair: 4 or 8. Larger pages use 32 and 48. There is nothing in between: if 8 looks too tight and 16 too loose, the relation is unclear, not the number. (1 and 2px exist only inside a drawn control, for optical fit.)
+Draw every chart with `Omakase.chart(element, type, data)`. It takes the style around it, and changes with it.
 
-**One inset, one text edge.** Content starts `space-inset` (16) from the edge of a card on every side: headings, tabs, rows, fields. A glyph at the start of a line (status, priority, icon, project square) takes a 16px slot, then 8, then the text, whatever its own size. So all text on a page starts on one of two lines.
+| Question | Chart |
+| --- | --- |
+| How much does each person have? | `load`, or `units` for four to eight people |
+| How do these totals compare, and with last week? | `bars` |
+| What is the whole made of? | `petals` for a page's main figure, `strip` for a small space |
+| How far along is it? | `ring` for one, `progress` for several |
+| Where is it heading? | `trend` |
+| What level is it holding? | `steps`, or `weeks` against a limit |
+| What happened each day? | `days` |
 
-**Four heights.** `size-control` 36 (buttons, fields, switches, nav items), `size-control-sm` 32 (small buttons, property rows, the smallest click target), `size-row` 44 (list and table rows, tabs, group headings), card headers 48. Rows in one list never differ in height; a second line of text belongs on the detail page. On touch, 44 is the minimum.
+- A mark is one real thing for as long as it can be counted. Past that, one mark stands for 5, 10, 25 and so on, and `chart.note` says so. Show the note under the title.
+- Marks people count sit in groups of five.
+- What is still open stays in view: hatching, a track or an empty cell.
+- The present is the strongest mark, and older readings step back.
+- Do not add a second axis, a third dimension or a colour without a meaning.
 
-**Three lines, three meanings.**
+## Icons
 
-| Line | Means | Where |
-| --- | --- | --- |
-| `line` | the edge of a surface | cards, menus, panels |
-| `line-soft` | the next one of these | between rows and sections inside a surface |
-| `line-strong` | you can use this | buttons, fields, switches, filter conditions |
+Use `Omakase.icon(name, size)`. They are Lucide icons, 173 of them, on a 24px grid with a 1.75 stroke: 16px in buttons, 17px in navigation, 18px on metric cards. Do not mix in another family. No emoji.
 
-Inside a card, a full-width line starts a new section, and a short line, starting at the text, separates two rows. Never put a line between a heading and what it heads, never two lines within 8px of each other, and never a dashed line except for something optional or still empty.
+Omakase has no logo. The mark in the examples belongs to Folio, an invented product, so replace it with your own.
 
-**Radius follows nesting.** 16 for modals, 12 for cards and floating things, 8 for what sits in them, 6 for the selected part inside a control, 4 for keys and tiny blocks, 3 for bars. A thing inside another is never rounder than its container.
+## Words
 
-**Depth**: `shadow-card` on every card (hairline plus a long soft fall), `shadow-menu` for menus, `shadow-modal` for dialogs, `shadow-toast` for toasts. The current nav item uses a 1px ring (`shadow-ring`) instead of a border.
+- Plain and short. Say what happened, then what to do: "No matching projects. Try another client, deliverable, lead or status."
+- Buttons name their result: "Create project", "Clear filters", "Approve". Never "OK" or "Submit".
+- An error tells people how to fix it: "Enter a project name."
+- Speak to the reader as "you". Leave out "please", "oops" and exclamation marks.
+- Folio, its clients and its people are examples. Do not ship them.
 
-**Every press answers.** Anything you can press changes on hover (`accent-wash`) and again while pressed (`accent-tint`). Something that can't work yet is disabled, with the reason in a line next to it.
+## Movement
 
-## Themes and density
+- `--om-fast` for colour, `--om-base` for things that move, `--om-slow` for measures that grow. Ease with `--om-ease`; keep `--om-spring` for ticks and switches.
+- Readings fade in and out; nothing flashes. An entrance plays once and nothing loops.
+- With Reduce Motion on, every change is instant.
 
-- **Light** is the default. **Dark** is graphite: a neutral near-black with no colour cast (`canvas` #0F1012, cards #18191C), surfaces separated by hairlines more than by shade, with the same rules: one ultramarine accent, colour only in small marks, the four blooms reduced to faint glows. Every text token passes 4.5:1 in both themes.
-- **Dense** (default) for tools people use all day: 14px text, 44px rows. **Comfortable** (`om-comfy`) for consumer-facing and public pages: 16px text, 56px rows, larger titles and buttons. It changes the role tokens (`text-*`, `space-inset`, `space-page`, `size-*`), so anything built on them follows.
+## Before you ship
 
-## Layout
-
-- Desktop: a 220px glass sidebar (logo, main pages, projects, saved views, workspace settings at the bottom), a flexible main column, and on detail pages a 300px glass properties rail on the right.
-- Lists: a "Needs you" row of cards on top (with an Activity switch), then one card holding status tabs, a filter bar and the table, ending in a strip of keyboard shortcuts.
-- Detail pages: breadcrumb, title, status line, an action bar for the current state, then cards stacked by importance.
-- Phone: one column, 16px cards, a `text-l` title, actions docked at the bottom in a glass bar, a four-item tab bar.
-
-## Iconography
-
-One set of stroke icons: a 16px grid, a 1.5px line, round joins, always shown at 16px, in the colour of the text around them (`ink-muted` for roles). At another size the line would be thicker or thinner than the rest. An icon says what something is with its shape; colour is kept for status. Status, priority and marks are drawn in CSS, not icons. No emoji anywhere. The SVGs are in `icons/`; the example logo is in `logos/`.
-
-## Voice
-
-- Plain, short sentences in sentence case. Say what will happen and who it goes to: "Send back for round 4", "This is a problem with the tests, so it comes to you."
-- Name things by behaviour, not mechanism. Errors give the cause in one bold line, then the next action.
-- Buttons start with a verb. Empty states are one calm sentence ("Nothing waiting on you. The agents are working on the rest.").
-- Agent names in lowercase, as they are (impl-claude, reviewer-opus).
-
-## Motion
-
-Short and functional: 150ms colour and transform transitions, an 0.8s spinner, a 1.2s fill on hold-to-confirm buttons. Respect reduced motion (slower spinners, no movement).
-
+- One primary action in each view. On a public page it is a `CallToAction`.
+- A public page may have one effect, `Ground` or `EdgeLight`. Both stay still: nothing follows the pointer, scrolls by itself or arrives a word at a time.
+- Every field has a visible label, and every icon-only button a name.
+- The page works from the keyboard, at 390px wide, and in light and dark.
+- Charts still read with the largest list you expect, not only the sample.

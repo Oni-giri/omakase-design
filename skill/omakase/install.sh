@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 # Installs the Omakase design system into the current project.
 # Usage: bash install.sh [target-dir]     default target: src/omakase if ./src exists, else ./omakase
-# Installs the latest release (highest vX.Y.Z tag). Pin one with OMAKASE_REF=v0.2.1, or OMAKASE_REF=main for unreleased work.
-# Re-running updates the files in place (it overwrites the target folder, nothing else) and prints the versions to read in CHANGELOG.md.
+# Installs the latest release from 1.0 on. Pin one with OMAKASE_REF=1.0.0, or name a branch for unreleased work.
+# Releases from 1.0 on are tagged without a leading v. Older copies of this script look for v tags only, so an app on 0.x
+# never moves to 1.0 by itself: 1.0 is another design, with other markup.
+# Re-running replaces the target folder, nothing else, and prints which entries of CHANGELOG.md to read.
 set -euo pipefail
 
 REPO="${OMAKASE_REPO:-https://github.com/Oni-giri/omakase-design}"
 REF="${OMAKASE_REF:-}"
 if [ -z "$REF" ]; then
-  REF="$(git ls-remote --tags --refs "$REPO" 'v*' | sed 's#.*refs/tags/##' | sort -V | tail -1)"
-  REF="${REF:-main}"
+  REF="$(git ls-remote --tags --refs "$REPO" | sed 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
+  if [ -z "$REF" ]; then echo "Omakase has no release from 1.0 on yet. Name a branch or a tag: OMAKASE_REF=<name> bash install.sh" >&2; exit 1; fi
 fi
 if [ $# -ge 1 ]; then TARGET="$1"; elif [ -d src ]; then TARGET="src/omakase"; else TARGET="omakase"; fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-git clone --quiet --depth 1 --branch "$REF" "$REPO" "$TMP/omakase"
+git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$REF" "$REPO" "$TMP/omakase"
 SHA="$(git -C "$TMP/omakase" rev-parse --short HEAD)"
 
 OLD=""
@@ -23,19 +25,25 @@ OLD=""
 case "$OLD" in ""|[0-9]*) ;; *) OLD="0.0.0" ;; esac   # installs from before versioning
 NEW="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$TMP/omakase/package.json" | head -1)"
 
+case "$OLD" in
+  0.*) if [ "${OMAKASE_MOVE:-}" != "yes" ]; then
+    echo "This app uses Omakase $OLD. $NEW is another design with other markup, so moving needs work on every screen." >&2
+    echo "Read docs/upgrade-1.0.md in the repo first. When the person agrees to move, run again with OMAKASE_MOVE=yes." >&2
+    exit 1
+  fi ;;
+esac
+
 rm -rf "$TARGET"
 mkdir -p "$TARGET"
-cp -R "$TMP/omakase/css" "$TMP/omakase/fonts" "$TMP/omakase/tokens" "$TMP/omakase/icons" "$TMP/omakase/docs" "$TMP/omakase/examples" "$TARGET/"
+cp -R "$TMP/omakase/css" "$TMP/omakase/fonts" "$TMP/omakase/tokens" "$TMP/omakase/js" "$TMP/omakase/docs" "$TMP/omakase/examples" "$TARGET/"
 cp "$TMP/omakase/AGENTS.md" "$TMP/omakase/CHANGELOG.md" "$TARGET/"
-mkdir -p "$TARGET/scripts" && cp "$TMP/omakase/scripts/check.mjs" "$TARGET/scripts/check.mjs"
+mkdir -p "$TARGET/scripts" && cp "$TMP/omakase/scripts/check.mjs" "$TMP/omakase/scripts/known.json" "$TARGET/scripts/"
 
-# React components only when the project uses React.
+# React components, once the release has them and the project uses React.
+STACK="html"
 if [ -f package.json ] && grep -q '"react"' package.json; then
-  cp -R "$TMP/omakase/react" "$TARGET/react"
   STACK="react"
-else
-  STACK="html"
-  rm -rf "$TARGET/examples/react"   # its TSX would break non-React builds
+  if [ -d "$TMP/omakase/react" ]; then cp -R "$TMP/omakase/react" "$TARGET/react"; fi
 fi
 TW="none"
 if [ -f package.json ] && grep -q '"tailwindcss"' package.json; then
