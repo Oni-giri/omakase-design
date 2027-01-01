@@ -1876,7 +1876,7 @@ textarea.om-input { min-block-size: 5rem; resize: vertical; padding-block: var(-
   isolation: isolate;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(23rem, 1fr);
   grid-template-rows: 1fr auto;
   column-gap: var(--om-space-12);
   align-items: end;
