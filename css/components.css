@@ -11,8 +11,8 @@
   --om-bar-h: calc(var(--om-control-h) + var(--om-space-field) * 2 + var(--om-rule-width) * 2);
   --om-focus-gap: var(--om-space-half);
   --om-focus-ring: 2px solid var(--om-focus);
-  --om-font: var(--font-sans);
-  --om-mono: var(--font-mono);
+  --om-font: var(--om-font-sans);
+  --om-mono: var(--om-font-mono);
   --om-fast: 140ms;
   --om-ease: cubic-bezier(.2,.7,.25,1);
   --om-spring: cubic-bezier(.3,1.45,.55,1);
@@ -45,6 +45,8 @@
   --om-weight-display: 500;
   --om-tracking-display: -0.045em;
 }
+/* A full page needs no margin around it. An app's own rule for body still wins. */
+:where(body:has(> :is(.om-workspace, .om-website, .om-chat), > * > :is(.om-workspace, .om-website, .om-chat))) { margin: 0 }
 /* Roles name what a colour means. Studio and Signal use the plain hues; Grove and Atlas bring their own. */
 .om-app { color-scheme: light }
 .om-app:is([data-theme$='dark'], :where([data-theme$='dark']) :not([data-theme])) { color-scheme: dark }
@@ -1152,16 +1154,20 @@ textarea.om-input { min-block-size: 5rem; resize: vertical; padding-block: var(-
 .om-site-nav {
   --om-site-nav-h: 42px;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
   gap: var(--om-space-4);
   padding: var(--om-space-3) var(--om-site-edge);
-  background: color-mix(in srgb, var(--om-surface) 92%, transparent);
+  background: var(--om-surface);
   position: sticky;
   inset-block-start: 0;
   z-index: 4;
 }
-.om-site-nav > :last-child { justify-self: end }
+.om-site-nav > * { grid-row: 1 }
+.om-site-nav > .om-site-links { grid-column: 2 }
+.om-site-nav > :not(.om-site-brand, .om-site-links, .om-site-menu) { grid-column: 3; justify-self: end }
+.om-site-nav > .om-site-links:last-child { grid-column: 2 / 4; justify-self: end }
+.om-site-menu { display: none }
 .om-site-brand {
   display: inline-flex;
   align-items: center;
@@ -1171,7 +1177,11 @@ textarea.om-input { min-block-size: 5rem; resize: vertical; padding-block: var(-
   font-weight: 600;
   line-height: 1.25;
 }
-.om-site-links { display: flex; align-items: center; gap: 2px; font-size: .875rem; color: var(--om-muted) }
+.om-site-links { display: flex; align-items: center; justify-content: safe center; gap: 2px; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; font-size: .875rem; color: var(--om-muted) }
+.om-site-links > a { flex: none }
+/* The links are a native popover, so the menu button opens them without a script. While there is room they stand in the bar. */
+.om-site-links[popover] { position: static; inset: auto; inline-size: auto; block-size: auto; margin: 0; border: 0; padding: 0; background: none }
+.om-site-links > a:focus-visible { outline-offset: -2px }
 .om-site-links a, .om-site-footer a, .om-site-nav .om-site-brand {
   display: inline-flex;
   align-items: center;
@@ -1195,6 +1205,10 @@ textarea.om-input { min-block-size: 5rem; resize: vertical; padding-block: var(-
   min-block-size: var(--om-site-nav-h);
   padding: var(--om-space-1) var(--om-space-4);
   font-size: .875rem;
+}
+/* A long word, as in German, breaks with a hyphen. Needs lang on the page. Only where short words can be left whole. */
+@supports (hyphenate-limit-chars: 12 4 4) {
+  .om-hero .om-hero-title, .om-site-section .om-site-heading { hyphens: auto; hyphenate-limit-chars: 12 4 4 }
 }
 /* The opening: a large claim on the left, the sentence and the button beside its last line, and the product under both. */
 .om-hero {
@@ -1345,10 +1359,10 @@ textarea.om-input { min-block-size: 5rem; resize: vertical; padding-block: var(-
 }
 
 @container om-site (max-width: 34rem) {
-  .om-site .om-site-nav { grid-template-columns: auto 1fr auto; gap: var(--om-space-1); padding-block: var(--om-space-2) }
-  /* One row at every width: the mark stands in for the full name. */
-  .om-site-nav .om-site-brand { font-size: 0; gap: 0; min-inline-size: var(--om-space-6) }
-  .om-site-nav .om-site-links a { padding-inline: var(--om-space-2) }
+  .om-site .om-site-nav { gap: var(--om-space-2); padding-block: var(--om-space-2) }
+  /* A bar without a menu button keeps its links in view, and the mark stands in for the full name. */
+  .om-site-nav:not(:has(> .om-site-menu)) .om-site-brand { font-size: 0; gap: 0; min-inline-size: var(--om-space-6) }
+  .om-site-nav:not(:has(> .om-site-menu)) .om-site-links a { padding-inline: var(--om-space-2) }
   .om-site-nav .om-btn { padding-inline: var(--om-space-3) }
   .om-site :where(a, summary, .om-showcase, .om-site-section) { scroll-margin-block-start: var(--om-space-4) }
   .om-site-footer { gap: var(--om-space-1) var(--om-space-5); padding-block: var(--om-space-4) }
@@ -1356,8 +1370,52 @@ textarea.om-input { min-block-size: 5rem; resize: vertical; padding-block: var(-
   .om-site-footer .om-site-brand { flex-basis: 100% }
 }
 
+/* The menu: the links leave the bar and open under it. */
+@container om-site (max-width: 55rem) {
+  .om-site-nav:has(> .om-site-menu) { anchor-name: --om-site-nav; grid-template-columns: minmax(0, 1fr) auto auto }
+  .om-site-nav:has(> .om-site-menu) > :not(.om-site-brand, .om-site-links, .om-site-menu) { grid-column: 2 }
+  .om-site-nav > .om-site-menu {
+    grid-column: 3;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    margin: 0;
+    /* The two lines end on the page edge, not the area around them. */
+    margin-inline-end: -12px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--om-radius-sm);
+    background: none;
+    color: var(--om-text);
+  }
+  .om-site-menu::before, .om-site-menu::after { content: ''; grid-area: 1 / 1; inline-size: 20px; block-size: 1.75px; border-radius: 1px; background: currentColor; transition: translate var(--om-base) var(--om-ease), rotate var(--om-base) var(--om-ease) }
+  .om-site-menu::before { translate: 0 -3.5px }
+  .om-site-menu::after { translate: 0 3.5px }
+  .om-site-nav:has(> .om-site-links:popover-open) > .om-site-menu::before { translate: 0; rotate: 45deg }
+  .om-site-nav:has(> .om-site-links:popover-open) > .om-site-menu::after { translate: 0; rotate: -45deg }
+  .om-site-nav .om-site-links[popover] { display: none }
+  .om-site-nav .om-site-links[popover]:popover-open {
+    display: grid;
+    justify-content: stretch;
+    gap: 0;
+    position: fixed;
+    /* The words start on the page edge, under the name. */
+    inset: calc(var(--om-site-nav-h) + var(--om-space-3) * 2) calc(var(--om-site-edge) - var(--om-space-3)) auto;
+    max-block-size: calc(100dvh - 6rem);
+    overflow-y: auto;
+    padding: var(--om-space-2) 0;
+    border-radius: var(--om-radius-xl);
+    background: var(--om-surface);
+    box-shadow: 0 0 0 1px var(--om-edge), var(--om-shadow-lg);
+  }
+  .om-site-nav .om-site-links[popover] > a { min-block-size: 52px; justify-content: flex-start; padding-inline: var(--om-space-3); color: var(--om-text); font-size: 1.125rem; letter-spacing: -.02em; white-space: normal }
+  @supports (top: anchor(bottom)) { .om-site-nav .om-site-links[popover]:popover-open { position-anchor: --om-site-nav; inset-block-start: anchor(bottom) } }
+}
+
 @media (pointer: coarse) {
   .om-site-nav :is(.om-site-brand, .om-btn), .om-site-links a, .om-site-footer a { min-block-size: 44px; min-inline-size: 40px; justify-content: center }
+  .om-site-nav .om-site-brand { justify-content: flex-start }
 }
 
 @media (forced-colors: active) {
@@ -2958,356 +3016,356 @@ button.om-steps-line:hover { background: var(--om-hover); color: var(--om-text) 
 
 /* ---------- Page parts: the workspace ---------- */
 
-/* Rules for the workspace only. */
-@scope (.om-workspace) {
-  .om-brand {
-    font-weight: 600;
-    font-size: 1.15rem;
-    letter-spacing: -.04em;
-    padding-inline: var(--om-rail-inset);
-    min-height: calc(var(--om-bar-h) - 2 * var(--om-gap));
-    margin-bottom: var(--om-space-1);
+/* Rules for the workspace. Tables, boards, filters and the floating message work on any page. */
+:where(.om-workspace) .om-brand {
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -.04em;
+  padding-inline: var(--om-rail-inset);
+  min-height: calc(var(--om-bar-h) - 2 * var(--om-gap));
+  margin-bottom: var(--om-space-1);
+}
+.om-workspace .om-sidebar { padding-block-start: var(--om-space-2) }
+:where(.om-workspace) .om-sidebar nav { display: flex; flex-direction: column; gap: var(--om-navigation-gap); flex: 1 }
+:where(.om-workspace) .om-sidebar .om-nav-foot { margin-block-start: auto }
+:where(.om-workspace) .om-nav-foot { padding-block-start: var(--om-gap); gap: var(--om-navigation-gap) }
+:where(.om-workspace) .om-nav-item > .om-status { margin-inline: 1.5px }
+:where(.om-workspace) .om-nav-item > .om-avatar { inline-size: 22px; block-size: 22px; margin-inline-start: -2px; font-size: .5625rem }
+:where(.om-workspace) .om-mobile-nav { display: grid; gap: var(--om-navigation-gap) }
+:where(.om-workspace) .om-mobile-nav .om-nav-foot { border-block-start: var(--om-rule); margin-block-start: var(--om-gap) }
+:where(.om-workspace) .om-crumb { white-space: nowrap; min-inline-size: 0 }
+:where(.om-workspace) .om-crumb-page { overflow: hidden; text-overflow: ellipsis }
+:where(.om-workspace) .om-search-icon, :where(.om-workspace) .om-crumb-sep { display: inline-flex; align-items: center }
+:where(.om-workspace) .om-crumb-sep { color: var(--om-control) }
+:where(.om-workspace) .om-crumb>span { line-height: 1.25 }
+:where(.om-workspace) .om-crumb .om-muted { font-size: var(--om-size-label); font-weight: 500 }
+:where(.om-workspace) .om-topbar .om-divider {
+  inline-size: 1px;
+  block-size: 18px;
+  border: 0;
+  background: var(--om-line);
+  margin-inline: calc(-1 * var(--om-space-1));
+}
+:where(.om-workspace) .om-topbar-new:hover>svg { rotate: 90deg }
+:where(.om-workspace) .om-topbar-export:hover>svg { translate: 0 2px }
+:where(.om-workspace) .om-topbar .om-search { flex: 1; max-width: 25rem; min-width: 9rem; margin-inline: auto }
+:where(.om-workspace) .om-main { --workspace-width: 92rem }
+:where(.om-workspace) .om-topbar { padding-inline: max(var(--om-gutter),calc((100% - var(--workspace-width))/2 + var(--om-gutter))) }
+:where(.om-workspace) .om-content { max-width: var(--workspace-width); margin-inline: auto }
+:where(.om-workspace) .om-page-title, :where(.om-workspace) .om-report-title { display: grid; gap: 2px }
+:where(.om-workspace) .om-page-title, :where(.om-workspace) .om-results-title { scroll-margin-block: var(--om-space-4) }
+:where(.om-workspace) .om-report { --om-min: 21rem }
+:where(.om-workspace) .om-report .om-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--om-card-inset);
+  padding: var(--om-card-inset);
+}
+:where(.om-workspace) .om-report .om-report-figure { display: flex; align-items: baseline; gap: var(--om-space-2) }
+:where(.om-workspace) .om-report .om-report-split { display: grid; gap: 0 }
+:where(.om-workspace) .om-report .om-report-split .om-shares>div { padding-block-start: 2px }
+:where(.om-workspace) .om-report .om-report-split .om-legend { margin-block-start: var(--om-space-4) }
+:where(.om-workspace) .om-content .om-metric { gap: 2px; padding-block-end: var(--om-space-4) }
+:where(.om-workspace) .om-results-title { display: flex; align-items: center; gap: var(--om-space-2) }
+.om-scroll .om-table { white-space: nowrap }
+.om-results>.om-scroll { --om-table-edge: var(--om-card-inset); border: var(--om-rule); border-radius: var(--om-radius-lg) }
+.om-table :is(td,th) { padding-block: var(--om-space-2) }
+.om-table .om-btn {
+  text-align: start;
+  justify-content: start;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+  border: 0;
+  color: var(--om-text);
+  min-height: var(--om-row-h);
+  gap: var(--om-space-field);
+  white-space: normal;
+  scale: none!important;
+}
+.om-table th[scope="row"] { min-width: 11rem }
+.om-table th[scope="row"], .om-table tbody td:first-of-type { max-width: 22rem; white-space: normal; overflow-wrap: break-word }
+.om-table .om-btn>.om-tile>svg { color: var(--om-tone) }
+.om-table td:last-child>div { display: flex; align-items: center; justify-content: space-between; gap: var(--om-gap) }
+.om-table td .om-row { font-weight: 400 }
+:where(.om-workspace) .om-inspector .om-card-link { transition: color var(--om-fast) var(--om-ease) }
+:where(.om-workspace) .om-inspector .om-card-link:hover .om-tile { border-color: var(--om-edge) }
+:where(.om-workspace) .om-inspector .om-row-cue { margin-inline-start: auto }
+.om-card-link {
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  text-align: start;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.om-lane article { gap: var(--om-group-gap) }
+.om-lane article:hover { border-color: var(--om-edge); box-shadow: var(--om-shadow-md); translate: 0 -2px }
+.om-lane article:active { translate: 0 0; box-shadow: var(--om-shadow-sm) }
+.om-lane article:has(:focus-visible) { border-color: var(--om-focus); box-shadow: 0 0 0 3px var(--om-ring) }
+.om-lane article .om-card-link:focus-visible { outline: 2px solid transparent }
+.om-lane article p { font-size: var(--om-size-label) }
+.om-lane h3 { padding: var(--om-space-1) calc(var(--om-gap) + var(--om-rule-width)) }
+.om-lane .om-card-link { width: 100%; min-block-size: var(--om-space-6) }
+.om-lane .om-meta { border-block-start: var(--om-rule); padding-block-start: var(--om-group-gap) }
+.om-workspace:is([data-theme^='atlas'], :where([data-theme^='atlas']) :not([data-theme])) .om-metrics>.om-metric { flex-basis: 0 }
+.om-workspace:is([data-theme^='grove'], :where([data-theme^='grove']) :not([data-theme])) .om-report { --om-min: 22rem }
+.om-workspace:is([data-theme^='signal'], :where([data-theme^='signal']) :not([data-theme])) .om-report .om-report-mix { order: -1 }
+.om-filter { width: auto; min-width: 0; font-size: var(--om-size-label); font-weight: 500 }
+.om-filters { display: flex; gap: var(--om-group-gap); align-items: center; flex-wrap: wrap }
+.om-toast {
+  position: fixed;
+  inset-inline-end: var(--om-space-4);
+  inset-block-end: max(var(--om-space-4),env(safe-area-inset-bottom));
+  z-index: 5;
+  box-shadow: var(--om-shadow-lg);
+  font-size: var(--om-size-label);
+  font-weight: 500;
+  flex-wrap: nowrap;
+  animation: om-toast 320ms var(--om-spring);
+  background: var(--om-surface);
+  color: var(--om-text);
+  max-width: min(28rem,100% - var(--om-space-8));
+  gap: var(--om-space-field);
+  padding: var(--om-space-field) var(--om-gap);
+}
+.om-toast .om-btn { margin-inline-start: var(--om-space-2) }
+.om-toast:empty { display: none }
+.om-toast .om-btn { min-width: 0 }
+@container om-shell (min-width:80rem) {
+  .om-workspace:is([data-theme^='studio'], :where([data-theme^='studio']) :not([data-theme])) .om-inspector { display: flex }
+}
+:where(.om-workspace) .om-inspector .om-mesh { border: var(--om-rule) }
+:where(.om-workspace) .om-inspector .om-mesh .om-avatar {
+  width: 56px;
+  height: 56px;
+  font-size: 1.125rem;
+  margin: var(--om-space-2) 0 var(--om-gap) 4px;
+  background: var(--om-surface);
+  box-shadow: 0 0 0 3px var(--om-surface),0 0 0 4px color-mix(in srgb,var(--om-tone) 30%,transparent),var(--om-shadow-md);
+}
+:where(.om-workspace) .om-inspector .om-list .om-card-link { width: 100%; display: flex; align-items: center; gap: var(--om-group-gap); overflow-wrap: anywhere }
+:where(.om-workspace) .om-inspector .om-list { margin-block-start: var(--om-gap) }
+:where(.om-workspace) .om-inspector .om-card-link .om-meta { display: block }
+:where(.om-workspace) .om-inspector .om-well .om-value { font-size: var(--om-size-title) }
+:where(.om-workspace) .om-inspector .om-field { grid-template-columns: 1fr }
+:where(.om-workspace) .om-inspector .om-row>.om-well { background: var(--om-surface); border: var(--om-rule); padding: var(--om-gap) }
+:where(.om-workspace) .om-inspector .om-well { display: flex; flex-direction: column; align-items: flex-start; gap: var(--om-space-1) }
+:where(.om-workspace) .om-inspector .om-row>.om-well { min-width: 0 }
+:where(.om-workspace) .om-profile { gap: var(--om-section-gap) }
+@container om-main (max-width:49rem) {
+  :where(.om-workspace) .om-content .om-board { grid-template-columns: minmax(0,1fr) }
+}
+@container om-main (max-width:42rem) {
+  :where(.om-workspace) .om-crumb, :where(.om-workspace) .om-topbar-new kbd, :where(.om-workspace) .om-topbar-text, :where(.om-workspace) .om-topbar .om-divider { display: none }
+  :where(.om-workspace) .om-topbar .om-search { min-width: 6rem; max-width: none }
+  :where(.om-workspace) .om-topbar .om-btn:not(.om-icon-btn) { padding-inline: var(--om-space-field) }
+  :where(.om-workspace) .om-content .om-metric { --om-card-inset: var(--om-gap) }
+  :where(.om-workspace) .om-metric .om-value { font-size: var(--om-size-title) }
+  :where(.om-workspace) .om-metric-label { font-size: var(--om-size-label) }
+}
+@container om-main (max-width:34rem) {
+  .om-workspace .om-content .om-metrics { grid-template-columns: minmax(0,1fr) }
+  .om-workspace:is([data-theme^='atlas'], :where([data-theme^='atlas']) :not([data-theme])) .om-metrics>.om-metric { flex-basis: 100% }
+  :where(.om-workspace) .om-content .om-metric {
+    display: grid;
+    grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
+    align-items: center;
+    gap: var(--om-space-1) var(--om-gap);
   }
-  :scope .om-sidebar { padding-block-start: var(--om-space-2) }
-  .om-sidebar nav { display: flex; flex-direction: column; gap: var(--om-navigation-gap); flex: 1 }
-  .om-sidebar .om-nav-foot { margin-block-start: auto }
-  .om-nav-foot { padding-block-start: var(--om-gap); gap: var(--om-navigation-gap) }
-  .om-nav-item > .om-status { margin-inline: 1.5px }
-  .om-nav-item > .om-avatar { inline-size: 22px; block-size: 22px; margin-inline-start: -2px; font-size: .5625rem }
-  .om-mobile-nav { display: grid; gap: var(--om-navigation-gap) }
-  .om-mobile-nav .om-nav-foot { border-block-start: var(--om-rule); margin-block-start: var(--om-gap) }
-  .om-crumb { white-space: nowrap; min-inline-size: 0 }
-  .om-crumb-page { overflow: hidden; text-overflow: ellipsis }
-  .om-search-icon, .om-crumb-sep { display: inline-flex; align-items: center }
-  .om-crumb-sep { color: var(--om-control) }
-  .om-crumb>span { line-height: 1.25 }
-  .om-crumb .om-muted { font-size: var(--om-size-label); font-weight: 500 }
-  .om-topbar .om-divider {
-    inline-size: 1px;
-    block-size: 18px;
-    border: 0;
-    background: var(--om-line);
-    margin-inline: calc(-1 * var(--om-space-1));
-  }
-  .om-topbar-new:hover>svg { rotate: 90deg }
-  .om-topbar-export:hover>svg { translate: 0 2px }
-  .om-topbar .om-search { flex: 1; max-width: 25rem; min-width: 9rem; margin-inline: auto }
-  .om-main { --workspace-width: 92rem }
-  .om-topbar { padding-inline: max(var(--om-gutter),calc((100% - var(--workspace-width))/2 + var(--om-gutter))) }
-  .om-content { max-width: var(--workspace-width); margin-inline: auto }
-  .om-page-title, .om-report-title { display: grid; gap: 2px }
-  .om-page-title, .om-results-title { scroll-margin-block: var(--om-space-4) }
-  .om-report { --om-min: 21rem }
-  .om-report .om-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--om-card-inset);
-    padding: var(--om-card-inset);
-  }
-  .om-report .om-report-figure { display: flex; align-items: baseline; gap: var(--om-space-2) }
-  .om-report .om-report-split { display: grid; gap: 0 }
-  .om-report .om-report-split .om-shares>div { padding-block-start: 2px }
-  .om-report .om-report-split .om-legend { margin-block-start: var(--om-space-4) }
-  .om-content .om-metric { gap: 2px; padding-block-end: var(--om-space-4) }
-  .om-results-title { display: flex; align-items: center; gap: var(--om-space-2) }
-  .om-table { white-space: nowrap }
-  .om-results>.om-scroll { --om-table-edge: var(--om-card-inset); border: var(--om-rule); border-radius: var(--om-radius-lg) }
-  .om-table :is(td,th) { padding-block: var(--om-space-2) }
-  .om-table .om-btn {
-    text-align: start;
-    justify-content: start;
-    padding: 0;
-    box-shadow: none;
-    background: none;
-    border: 0;
-    color: var(--om-text);
-    min-height: var(--om-row-h);
-    gap: var(--om-space-field);
-    white-space: normal;
-    scale: none!important;
-  }
-  .om-table th[scope="row"] { min-width: 11rem }
-  .om-table th[scope="row"], .om-table tbody td:first-of-type { max-width: 22rem; white-space: normal; overflow-wrap: break-word }
-  .om-table .om-btn>.om-tile>svg { color: var(--om-tone) }
-  .om-table td:last-child>div { display: flex; align-items: center; justify-content: space-between; gap: var(--om-gap) }
-  .om-table td .om-row { font-weight: 400 }
-  .om-inspector .om-card-link { transition: color var(--om-fast) var(--om-ease) }
-  .om-inspector .om-card-link:hover .om-tile { border-color: var(--om-edge) }
-  .om-inspector .om-row-cue { margin-inline-start: auto }
-  .om-card-link {
-    padding: 0;
-    background: none;
-    color: inherit;
-    border: 0;
-    text-align: start;
-    font-weight: 500;
-    overflow-wrap: anywhere;
-  }
-  .om-lane article { gap: var(--om-group-gap) }
-  .om-lane article:hover { border-color: var(--om-edge); box-shadow: var(--om-shadow-md); translate: 0 -2px }
-  .om-lane article:active { translate: 0 0; box-shadow: var(--om-shadow-sm) }
-  .om-lane article:has(:focus-visible) { border-color: var(--om-focus); box-shadow: 0 0 0 3px var(--om-ring) }
-  .om-lane article .om-card-link:focus-visible { outline: 2px solid transparent }
-  .om-lane article p { font-size: var(--om-size-label) }
-  .om-lane h3 { padding: var(--om-space-1) calc(var(--om-gap) + var(--om-rule-width)) }
-  .om-lane .om-card-link { width: 100%; min-block-size: var(--om-space-6) }
-  .om-lane .om-meta { border-block-start: var(--om-rule); padding-block-start: var(--om-group-gap) }
-  :scope:is([data-theme^='atlas'], :where([data-theme^='atlas']) :not([data-theme])) .om-metrics>.om-metric { flex-basis: 0 }
-  :scope:is([data-theme^='grove'], :where([data-theme^='grove']) :not([data-theme])) .om-report { --om-min: 22rem }
-  :scope:is([data-theme^='signal'], :where([data-theme^='signal']) :not([data-theme])) .om-report .om-report-mix { order: -1 }
-  .om-filter { width: auto; min-width: 0; font-size: var(--om-size-label); font-weight: 500 }
-  .om-filters { display: flex; gap: var(--om-group-gap); align-items: center; flex-wrap: wrap }
-  .om-toast {
-    position: fixed;
-    inset-inline-end: var(--om-space-4);
-    inset-block-end: max(var(--om-space-4),env(safe-area-inset-bottom));
-    z-index: 5;
-    box-shadow: var(--om-shadow-lg);
-    font-size: var(--om-size-label);
-    font-weight: 500;
-    flex-wrap: nowrap;
-    animation: om-toast 320ms var(--om-spring);
-    background: var(--om-surface);
-    color: var(--om-text);
-    max-width: min(28rem,100% - var(--om-space-8));
-    gap: var(--om-space-field);
-    padding: var(--om-space-field) var(--om-gap);
-  }
-  .om-toast .om-btn { margin-inline-start: var(--om-space-2) }
-  .om-toast:empty { display: none }
-  .om-toast .om-btn { min-width: 0 }
+  /* Beside a small chart there is no room for more words. Without one, the figure stands at the end of the line and keeps its note. */
+  :where(.om-workspace) .om-metric:has(.om-chart) .om-meta, :where(.om-workspace) .om-metric .om-delta { display: none }
+  :where(.om-workspace) .om-content .om-metric:not(:has(.om-chart)) { grid-template-columns: minmax(0, 1fr) auto }
+  :where(.om-workspace) .om-metric:not(:has(.om-chart)) .om-value { grid-column: 2; grid-row: 1 / span 2 }
+  :where(.om-workspace) .om-metric:not(:has(.om-chart)) .om-meta { grid-column: 1 }
+  :where(.om-workspace) .om-metric-label { margin-bottom: 0 }
+  :where(.om-workspace) .om-topbar .om-search input { font-size: 1rem }
+  :where(.om-workspace) .om-content .om-avatars { display: none }
+  .om-workspace .om-topbar { gap: var(--om-group-gap) }
+  .om-filters { width: 100% }
+  .om-filters .om-filter { flex: auto }
+  :where(.om-workspace) .om-results .om-lane { gap: var(--om-group-gap) }
+  :where(.om-workspace) .om-topbar kbd { display: none }
+}
+@container om-main (max-width:27rem) {
+  :where(.om-workspace) .om-topbar .om-search { order: 1; flex-basis: 100% }
+  :where(.om-workspace) .om-topbar .om-topbar-export { margin-inline-start: auto }
+  :where(.om-workspace) .om-topbar .om-topbar-text { display: inline }
+  :where(.om-workspace) .om-topbar .om-search:focus-within .om-search-icon { display: inline-flex }
+  :where(.om-workspace) .om-topbar .om-search kbd { display: inline-block }
+}
 
-  @container om-shell (min-width:80rem) {
-    :scope:is([data-theme^='studio'], :where([data-theme^='studio']) :not([data-theme])) .om-inspector { display: flex }
-  }
-  .om-inspector .om-mesh { border: var(--om-rule) }
-  .om-inspector .om-mesh .om-avatar {
-    width: 56px;
-    height: 56px;
-    font-size: 1.125rem;
-    margin: var(--om-space-2) 0 var(--om-gap) 4px;
-    background: var(--om-surface);
-    box-shadow: 0 0 0 3px var(--om-surface),0 0 0 4px color-mix(in srgb,var(--om-tone) 30%,transparent),var(--om-shadow-md);
-  }
-  .om-inspector .om-list .om-card-link { width: 100%; display: flex; align-items: center; gap: var(--om-group-gap); overflow-wrap: anywhere }
-  .om-inspector .om-list { margin-block-start: var(--om-gap) }
-  .om-inspector .om-card-link .om-meta { display: block }
-  .om-inspector .om-well .om-value { font-size: var(--om-size-title) }
-  .om-inspector .om-field { grid-template-columns: 1fr }
-  .om-inspector .om-row>.om-well { background: var(--om-surface); border: var(--om-rule); padding: var(--om-gap) }
-  .om-inspector .om-well { display: flex; flex-direction: column; align-items: flex-start; gap: var(--om-space-1) }
-  .om-inspector .om-row>.om-well { min-width: 0 }
-  .om-profile { gap: var(--om-section-gap) }
-
-  @container om-main (max-width:49rem) {
-    .om-content .om-board { grid-template-columns: minmax(0,1fr) }
-  }
-
-  @container om-main (max-width:42rem) {
-    .om-crumb, .om-topbar-new kbd, .om-topbar-text, .om-topbar .om-divider { display: none }
-    .om-topbar .om-search { min-width: 6rem; max-width: none }
-    .om-topbar .om-btn:not(.om-icon-btn) { padding-inline: var(--om-space-field) }
-    .om-content .om-metric { --om-card-inset: var(--om-gap) }
-    .om-metric .om-value { font-size: var(--om-size-title) }
-    .om-metric-label { font-size: var(--om-size-label) }
-  }
-
-  @container om-main (max-width:34rem) {
-    :scope .om-content .om-metrics { grid-template-columns: minmax(0,1fr) }
-    :scope:is([data-theme^='atlas'], :where([data-theme^='atlas']) :not([data-theme])) .om-metrics>.om-metric { flex-basis: 100% }
-    .om-content .om-metric {
-      display: grid;
-      grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
-      align-items: center;
-      gap: var(--om-space-1) var(--om-gap);
-    }
-    .om-metric .om-meta, .om-metric .om-delta { display: none }
-    .om-metric-label { margin-bottom: 0 }
-    .om-topbar .om-search input { font-size: 1rem }
-    .om-content .om-avatars { display: none }
-    :scope .om-topbar { gap: var(--om-group-gap) }
-    .om-filters { width: 100% }
-    .om-filters .om-filter { flex: auto }
-    .om-results .om-lane { gap: var(--om-group-gap) }
-    .om-topbar kbd { display: none }
-  }
-
-  @container om-main (max-width:27rem) {
-    .om-topbar .om-search { order: 1; flex-basis: 100% }
-    .om-topbar .om-topbar-export { margin-inline-start: auto }
-    .om-topbar .om-topbar-text { display: inline }
-    .om-topbar .om-search:focus-within .om-search-icon { display: inline-flex }
-    .om-topbar .om-search kbd { display: inline-block }
-  }
-
-  @media (pointer:coarse) {
-    :scope .om-topbar kbd { display: none }
-    :scope .om-card-link { min-height: var(--om-touch) }
-  }
-  @container om-main (max-width: 34rem) {
-    .om-content .om-metric .om-chart[data-size='spark'] { grid-column: 2; grid-row: 1 / 3; min-inline-size: 0; padding: 0; margin: 0 }
-    .om-content .om-metric .om-chart[data-size='spark'] .om-ch-plot { block-size: 36px }
-  }
+@container om-main (max-width:21rem) {
+  :where(.om-workspace) .om-topbar .om-btn:not(.om-icon-btn) { padding-inline: var(--om-space-2) }
+}
+@media (pointer:coarse) {
+  .om-workspace .om-topbar kbd { display: none }
+  .om-workspace .om-card-link { min-height: var(--om-touch) }
+}
+@container om-main (max-width: 34rem) {
+  :where(.om-workspace) .om-content .om-metric .om-chart[data-size='spark'] { grid-column: 2; grid-row: 1 / 3; min-inline-size: 0; padding: 0; margin: 0 }
+  :where(.om-workspace) .om-content .om-metric .om-chart[data-size='spark'] .om-ch-plot { block-size: 36px }
 }
 @keyframes om-toast { from {opacity:0;translate:0 14px;scale:.97} }
 
 /* ---------- Page parts: the website ---------- */
 
-/* Rules for the website only. */
-@scope (.om-website) {
-  /* The preview is built from the same components as the workspace, so every
-       direction and theme carries through. It is a picture: nothing in it reacts. */
-  .om-proof {
-    --om-control-h: 32px;
-    --om-row-h: 32px;
-    --om-gutter: 20px;
-    --om-gap: 12px;
-    --om-pad: 16px;
-    --om-card-inset: 14px;
-    --om-body-size: 13px;
-    --om-size-body: 13px;
-    --om-size-label: 12.5px;
-    --om-size-value: 28px;
-    --om-size-title: 19px;
-    --om-navigation-gap: 1px;
-    --om-bar-h: 52px;
-    container: proof / inline-size;
-    pointer-events: none;
-    font-size: 13px;
-  }
-  .om-proof-grid { display: grid; grid-template-columns: 202px minmax(0, 1fr); color: var(--om-text); text-align: start }
-  .om-proof-side { padding: 0 10px var(--om-space-4); background: var(--om-nav-plane); border-inline-end: var(--om-rule) }
-  .om-proof-side .om-site-brand { min-block-size: var(--om-bar-h); font-size: 1rem; padding-inline-start: 6px }
-  .om-proof-side .om-nav-item > .om-status { margin-inline: 1px }
-  .om-proof-side .om-nav-item > .om-avatar { inline-size: 20px; block-size: 20px; font-size: .5rem; margin-inline-start: -2px }
-  .om-proof .om-topbar { flex-wrap: nowrap; gap: var(--om-gap) }
-  .om-proof .om-search { flex: 1; max-inline-size: 17rem; margin-inline: auto }
-  .om-proof .om-content { gap: var(--om-space-4); padding-block-end: 0 }
-  .om-proof .om-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
-  .om-proof .om-metric { gap: 1px }
-  .om-proof .om-metric-label { margin: 0 0 var(--om-space-1); gap: 6px }
-  .om-proof-rows {
-    border: var(--om-rule);
-    border-block-end: 0;
-    border-radius: var(--om-radius-lg) var(--om-radius-lg) 0 0;
-    overflow: clip;
-  }
-  .om-proof-line {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.2fr) minmax(0, 1fr) 6rem;
-    align-items: center;
-    gap: var(--om-space-3);
-    padding: 7px 14px;
-    min-block-size: 42px;
-  }
-  .om-proof-line + .om-proof-line { border-block-start: var(--om-rule) }
-  .om-proof-line:first-child {
-    min-block-size: 32px;
-    padding-block: 5px;
-    background: var(--om-soft);
-    color: var(--om-subtle);
-    font-size: 12px;
-    font-weight: 500;
-  }
-  .om-proof-line b { font-weight: 500 }
-  .om-proof-line .om-tile { inline-size: 26px; block-size: 26px }
-  .om-proof-line .om-avatar { inline-size: 20px; block-size: 20px; font-size: .5rem }
-  :scope:is([data-theme^='atlas'], :where([data-theme^='atlas']) :not([data-theme])) .om-proof-line:first-child { font: 500 10.5px var(--om-mono); letter-spacing: .04em; text-transform: uppercase }
-  /* Fragments follow the style too. */
-  /* Feature fragments */
-  .om-fragment {
-    inline-size: min(15rem, 100% - 2.5rem);
-    border-radius: var(--om-radius-md);
-    background: var(--om-surface);
-    box-shadow: var(--om-shadow-md);
-    font-size: 13px;
-    transition: translate 420ms var(--om-ease);
-  }
-
-  @media (hover: hover) {
-    .om-features > :hover .om-fragment { translate: 0 -4px }
-  }
-  .om-fragment.om-fragment-form { display: grid; gap: var(--om-space-3); padding: var(--om-space-4) }
-  .om-fragment.om-fragment-form span { display: grid; gap: 5px; font-size: 12px; font-weight: 500 }
-  .om-fragment.om-fragment-form i {
-    display: flex;
-    align-items: center;
-    block-size: 32px;
-    padding-inline: 9px;
-    border: 1px solid var(--om-field-line);
-    border-radius: var(--om-radius-sm);
-    font-size: 13px;
-    font-weight: 400;
-    font-style: normal;
-  }
-  .om-fragment.om-fragment-form span:last-child i { border-color: var(--om-focus); box-shadow: 0 0 0 3px var(--om-ring) }
-  .om-fragment.om-fragment-form span:last-child i::after {
-    content: '';
-    inline-size: 1px;
-    block-size: 15px;
-    margin-inline-start: 1px;
-    background: currentColor;
-    animation: caret 1.1s steps(1) infinite;
-  }
-  .om-fragment.om-fragment-list > div { display: flex; align-items: center; gap: 9px; padding: 9px 12px; line-height: 1.35 }
-  .om-fragment.om-fragment-list > div + div { border-block-start: var(--om-rule) }
-  .om-fragment.om-fragment-list b { display: block; font-weight: 500 }
-  .om-fragment.om-fragment-list small { color: var(--om-subtle); font-size: 12px }
-  .om-fragment.om-fragment-list .om-avatar { margin-inline-start: auto }
-  .om-fragment.om-fragment-stack {
-    position: relative;
-    isolation: isolate;
-    background: none;
-    box-shadow: none;
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: var(--om-space-5) var(--om-space-4) var(--om-space-4);
-    text-align: center;
-  }
-  .om-fragment.om-fragment-stack::before, .om-fragment.om-fragment-stack::after {
-    content: '';
-    position: absolute;
-    z-index: -2;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--om-surface);
-    box-shadow: 0 0 0 1px var(--om-line), var(--om-shadow-sm);
-    transition: rotate 420ms var(--om-spring);
-  }
-  .om-fragment.om-fragment-stack::before { rotate: -4deg }
-  .om-fragment.om-fragment-stack::after { rotate: 3.5deg }
-  .om-features > :hover .om-fragment.om-fragment-stack::before { rotate: -7deg }
-  .om-features > :hover .om-fragment.om-fragment-stack::after { rotate: 6deg }
-  .om-fragment.om-fragment-stack .om-fragment-front {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--om-surface);
-    box-shadow: var(--om-shadow-md);
-  }
-  .om-fragment.om-fragment-stack .om-status { inline-size: 34px; block-size: 34px; margin-block-end: var(--om-space-2) }
-  .om-fragment.om-fragment-stack b { font-weight: 500; font-size: 14px }
-  .om-fragment.om-fragment-stack small { color: var(--om-subtle); font-size: 12px }
-  @container proof (max-width: 50rem) {
-    .om-proof-side { display: none }
-    .om-proof-grid { grid-template-columns: minmax(0, 1fr) }
-  }
-
-  @container proof (max-width: 36rem) {
-    .om-proof .om-topbar { padding-inline: var(--om-space-3) }
-    .om-proof .om-topbar .om-row, .om-proof .om-btn .om-kbd { display: none }
-    .om-proof .om-content { padding: var(--om-space-4) var(--om-space-3) 0 }
-    .om-proof .om-metrics { gap: 6px }
-    .om-proof .om-metric { padding: 10px }
-    .om-proof .om-metric-label { font-size: 11px; letter-spacing: -.02em; white-space: nowrap }
-    .om-proof .om-metric-label .om-mark, .om-proof .om-delta, .om-proof .om-metric .om-meta { display: none }
-    .om-proof .om-value { font-size: 22px }
-    .om-proof-line { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 10px }
-    .om-proof-line > :nth-child(2), .om-proof-line > :nth-child(3) { display: none }
-  }
+/* Rules for the website. */
+/* The preview is built from the same components as the workspace, so every
+     direction and theme carries through. It is a picture: nothing in it reacts. */
+:where(.om-website) .om-proof {
+  --om-control-h: 32px;
+  --om-row-h: 32px;
+  --om-gutter: 20px;
+  --om-gap: 12px;
+  --om-pad: 16px;
+  --om-card-inset: 14px;
+  --om-body-size: 13px;
+  --om-size-body: 13px;
+  --om-size-label: 12.5px;
+  --om-size-value: 28px;
+  --om-size-title: 19px;
+  --om-navigation-gap: 1px;
+  --om-bar-h: 52px;
+  container: proof / inline-size;
+  pointer-events: none;
+  font-size: 13px;
+}
+:where(.om-website) .om-proof-grid { display: grid; grid-template-columns: 202px minmax(0, 1fr); color: var(--om-text); text-align: start }
+:where(.om-website) .om-proof-side { padding: 0 10px var(--om-space-4); background: var(--om-nav-plane); border-inline-end: var(--om-rule) }
+:where(.om-website) .om-proof-side .om-site-brand { min-block-size: var(--om-bar-h); font-size: 1rem; padding-inline-start: 6px }
+:where(.om-website) .om-proof-side .om-nav-item > .om-status { margin-inline: 1px }
+:where(.om-website) .om-proof-side .om-nav-item > .om-avatar { inline-size: 20px; block-size: 20px; font-size: .5rem; margin-inline-start: -2px }
+:where(.om-website) .om-proof .om-topbar { flex-wrap: nowrap; gap: var(--om-gap) }
+:where(.om-website) .om-proof .om-search { flex: 1; max-inline-size: 17rem; margin-inline: auto }
+:where(.om-website) .om-proof .om-content { gap: var(--om-space-4); padding-block-end: 0 }
+:where(.om-website) .om-proof .om-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+:where(.om-website) .om-proof .om-metric { gap: 1px }
+:where(.om-website) .om-proof .om-metric-label { margin: 0 0 var(--om-space-1); gap: 6px }
+:where(.om-website) .om-proof-rows {
+  border: var(--om-rule);
+  border-block-end: 0;
+  border-radius: var(--om-radius-lg) var(--om-radius-lg) 0 0;
+  overflow: clip;
+}
+:where(.om-website) .om-proof-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.2fr) minmax(0, 1fr) 6rem;
+  align-items: center;
+  gap: var(--om-space-3);
+  padding: 7px 14px;
+  min-block-size: 42px;
+}
+:where(.om-website) .om-proof-line + .om-proof-line { border-block-start: var(--om-rule) }
+:where(.om-website) .om-proof-line:first-child {
+  min-block-size: 32px;
+  padding-block: 5px;
+  background: var(--om-soft);
+  color: var(--om-subtle);
+  font-size: 12px;
+  font-weight: 500;
+}
+:where(.om-website) .om-proof-line b { font-weight: 500 }
+:where(.om-website) .om-proof-line .om-tile { inline-size: 26px; block-size: 26px }
+:where(.om-website) .om-proof-line .om-avatar { inline-size: 20px; block-size: 20px; font-size: .5rem }
+.om-website:is([data-theme^='atlas'], :where([data-theme^='atlas']) :not([data-theme])) .om-proof-line:first-child { font: 500 10.5px var(--om-mono); letter-spacing: .04em; text-transform: uppercase }
+/* Fragments follow the style too. */
+/* Feature fragments */
+:where(.om-website) .om-fragment {
+  inline-size: min(15rem, 100% - 2.5rem);
+  border-radius: var(--om-radius-md);
+  background: var(--om-surface);
+  box-shadow: var(--om-shadow-md);
+  font-size: 13px;
+  transition: translate 420ms var(--om-ease);
+}
+@media (hover: hover) {
+  :where(.om-website) .om-features > :hover .om-fragment { translate: 0 -4px }
+}
+:where(.om-website) .om-fragment.om-fragment-form { display: grid; gap: var(--om-space-3); padding: var(--om-space-4) }
+:where(.om-website) .om-fragment.om-fragment-form span { display: grid; gap: 5px; font-size: 12px; font-weight: 500 }
+:where(.om-website) .om-fragment.om-fragment-form i {
+  display: flex;
+  align-items: center;
+  block-size: 32px;
+  padding-inline: 9px;
+  border: 1px solid var(--om-field-line);
+  border-radius: var(--om-radius-sm);
+  font-size: 13px;
+  font-weight: 400;
+  font-style: normal;
+}
+:where(.om-website) .om-fragment.om-fragment-form span:last-child i { border-color: var(--om-focus); box-shadow: 0 0 0 3px var(--om-ring) }
+:where(.om-website) .om-fragment.om-fragment-form span:last-child i::after {
+  content: '';
+  inline-size: 1px;
+  block-size: 15px;
+  margin-inline-start: 1px;
+  background: currentColor;
+  animation: caret 1.1s steps(1) infinite;
+}
+:where(.om-website) .om-fragment.om-fragment-list > div { display: flex; align-items: center; gap: 9px; padding: 9px 12px; line-height: 1.35 }
+:where(.om-website) .om-fragment.om-fragment-list > div + div { border-block-start: var(--om-rule) }
+:where(.om-website) .om-fragment.om-fragment-list b { display: block; font-weight: 500 }
+:where(.om-website) .om-fragment.om-fragment-list small { color: var(--om-subtle); font-size: 12px }
+:where(.om-website) .om-fragment.om-fragment-list .om-avatar { margin-inline-start: auto }
+:where(.om-website) .om-fragment.om-fragment-stack {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--om-space-5) var(--om-space-4) var(--om-space-4);
+  text-align: center;
+}
+:where(.om-website) .om-fragment.om-fragment-stack::before, :where(.om-website) .om-fragment.om-fragment-stack::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--om-surface);
+  box-shadow: 0 0 0 1px var(--om-line), var(--om-shadow-sm);
+  transition: rotate 420ms var(--om-spring);
+}
+:where(.om-website) .om-fragment.om-fragment-stack::before { rotate: -4deg }
+:where(.om-website) .om-fragment.om-fragment-stack::after { rotate: 3.5deg }
+:where(.om-website) .om-features > :hover .om-fragment.om-fragment-stack::before { rotate: -7deg }
+:where(.om-website) .om-features > :hover .om-fragment.om-fragment-stack::after { rotate: 6deg }
+:where(.om-website) .om-fragment.om-fragment-stack .om-fragment-front {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--om-surface);
+  box-shadow: var(--om-shadow-md);
+}
+:where(.om-website) .om-fragment.om-fragment-stack .om-status { inline-size: 34px; block-size: 34px; margin-block-end: var(--om-space-2) }
+:where(.om-website) .om-fragment.om-fragment-stack b { font-weight: 500; font-size: 14px }
+:where(.om-website) .om-fragment.om-fragment-stack small { color: var(--om-subtle); font-size: 12px }
+@container proof (max-width: 50rem) {
+  :where(.om-website) .om-proof-side { display: none }
+  :where(.om-website) .om-proof-grid { grid-template-columns: minmax(0, 1fr) }
+}
+@container proof (max-width: 36rem) {
+  :where(.om-website) .om-proof .om-topbar { padding-inline: var(--om-space-3) }
+  :where(.om-website) .om-proof .om-topbar .om-row, :where(.om-website) .om-proof .om-btn .om-kbd { display: none }
+  :where(.om-website) .om-proof .om-content { padding: var(--om-space-4) var(--om-space-3) 0 }
+  :where(.om-website) .om-proof .om-metrics { gap: 6px }
+  :where(.om-website) .om-proof .om-metric { padding: 10px }
+  :where(.om-website) .om-proof .om-metric-label { font-size: 11px; letter-spacing: -.02em; white-space: nowrap }
+  :where(.om-website) .om-proof .om-metric-label .om-mark, :where(.om-website) .om-proof .om-delta, :where(.om-website) .om-proof .om-metric .om-meta { display: none }
+  :where(.om-website) .om-proof .om-value { font-size: 22px }
+  :where(.om-website) .om-proof-line { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 10px }
+  :where(.om-website) .om-proof-line > :nth-child(2), :where(.om-website) .om-proof-line > :nth-child(3) { display: none }
+}
+@container proof (max-width: 19rem) {
+  :where(.om-website) .om-proof .om-metric { padding: 8px }
+  :where(.om-website) .om-proof .om-metric-label { font-size: 10px }
 }
 @keyframes caret { 50% { opacity: 0 } }
 
@@ -3455,3 +3513,14 @@ button.om-steps-line:hover { background: var(--om-hover); color: var(--om-text) 
 .om-app:is([data-theme^='signal'], :where([data-theme^='signal']) :not([data-theme])) { --om-ground-size: 14px; --om-ground-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' %3E%3Ccircle cx='7' cy='7' r='.9'/%3E%3C/svg%3E"); --om-ground-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 680' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M0 30Q60 29 90 27Q120 26 150 24Q180 22 210 20Q240 19 270 19Q300 20 330 22Q360 25 390 28Q420 31 450 33Q480 35 510 33Q540 31 570 27Q600 22 630 19Q660 15 690 15Q720 15 750 19Q780 22 810 28Q840 33 870 36Q900 40 930 41Q960 42 990 41Q1020 39 1050 37Q1080 35 1110 34Q1140 32 1170 31T1200 30M0 56Q60 55 90 54Q120 52 150 51Q180 50 210 49Q240 48 270 49Q300 49 330 51Q360 52 390 53Q420 54 450 53Q480 52 510 49Q540 46 570 42Q600 38 630 37Q660 35 690 38Q720 40 750 46Q780 51 810 57Q840 62 870 65Q900 68 930 68Q960 68 990 67Q1020 65 1050 63Q1080 61 1110 59Q1140 58 1170 57T1200 56M0 82Q60 81 90 80Q120 80 150 79Q180 78 210 77Q240 77 270 77Q300 77 330 77Q360 77 390 76Q420 75 450 72Q480 70 510 66Q540 63 570 60Q600 58 630 59Q660 60 690 64Q720 68 750 74Q780 80 810 85Q840 90 870 92Q900 94 930 94Q960 93 990 91Q1020 90 1050 88Q1080 86 1110 85Q1140 83 1170 83T1200 82M0 108Q60 108 90 107Q120 107 150 106Q180 106 210 105Q240 105 270 104Q300 103 330 102Q360 101 390 98Q420 96 450 93Q480 90 510 87Q540 84 570 83Q600 82 630 85Q660 87 690 92Q720 97 750 102Q780 107 810 111Q840 115 870 117Q900 118 930 117Q960 117 990 115Q1020 114 1050 113Q1080 111 1110 110Q1140 109 1170 109T1200 108M0 134Q60 134 90 134Q120 134 150 134Q180 133 210 132Q240 132 270 130Q300 129 330 126Q360 124 390 121Q420 118 450 115Q480 113 510 111Q540 109 570 110Q600 110 630 113Q660 116 690 120Q720 124 750 128Q780 132 810 135Q840 138 870 139Q900 140 930 140Q960 140 990 139Q1020 138 1050 138Q1080 137 1110 136Q1140 135 1170 135T1200 135M0 161Q60 161 90 161Q120 161 150 160Q180 160 210 159Q240 157 270 155Q300 153 330 151Q360 148 390 146Q420 143 450 142Q480 140 510 140Q540 139 570 140Q600 141 630 142Q660 144 690 147Q720 149 750 152Q780 154 810 157Q840 159 870 160Q900 162 930 163Q960 163 990 164Q1020 164 1050 163Q1080 163 1110 162Q1140 162 1170 161T1200 161M0 187Q60 187 90 187Q120 187 150 186Q180 186 210 184Q240 183 270 180Q300 178 330 176Q360 174 390 173Q420 172 450 171Q480 171 510 171Q540 171 570 171Q600 171 630 170Q660 170 690 171Q720 171 750 172Q780 174 810 176Q840 179 870 181Q900 184 930 186Q960 188 990 189Q1020 189 1050 189Q1080 189 1110 189Q1140 188 1170 188T1200 187M0 213Q60 213 90 213Q120 213 150 212Q180 211 210 210Q240 208 270 206Q300 205 330 204Q360 203 390 204Q420 204 450 204Q480 204 510 204Q540 203 570 201Q600 198 630 196Q660 193 690 191Q720 190 750 191Q780 192 810 196Q840 199 870 203Q900 207 930 210Q960 213 990 214Q1020 216 1050 216Q1080 216 1110 215Q1140 214 1170 214T1200 213M0 239Q60 239 90 239Q120 238 150 237Q180 236 210 235Q240 234 270 234Q300 233 330 234Q360 235 390 236Q420 238 450 238Q480 238 510 236Q540 233 570 228Q600 223 630 218Q660 212 690 210Q720 207 750 209Q780 211 810 216Q840 221 870 227Q900 232 930 236Q960 240 990 241Q1020 242 1050 242Q1080 242 1110 241Q1140 240 1170 240T1200 239M0 265Q60 265 90 264Q120 264 150 263Q180 262 210 262Q240 262 270 263Q300 263 330 266Q360 268 390 270Q420 272 450 271Q480 270 510 265Q540 260 570 252Q600 244 630 237Q660 230 690 228Q720 225 750 229Q780 232 810 239Q840 246 870 252Q900 259 930 263Q960 267 990 268Q1020 269 1050 269Q1080 268 1110 267Q1140 266 1170 266T1200 265M0 291Q60 290 90 290Q120 289 150 289Q180 289 210 290Q240 290 270 293Q300 295 330 298Q360 301 390 303Q420 305 450 302Q480 299 510 291Q540 283 570 273Q600 263 630 255Q660 248 690 247Q720 246 750 251Q780 256 810 265Q840 273 870 280Q900 287 930 291Q960 294 990 295Q1020 295 1050 295Q1080 294 1110 293Q1140 292 1170 291T1200 290M0 316Q60 316 90 316Q120 315 150 316Q180 316 210 318Q240 320 270 323Q300 327 330 330Q360 334 390 334Q420 335 450 330Q480 325 510 314Q540 304 570 293Q600 281 630 275Q660 268 690 269Q720 270 750 277Q780 284 810 293Q840 302 870 309Q900 316 930 318Q960 321 990 321Q1020 321 1050 320Q1080 319 1110 318Q1140 317 1170 316T1200 316M0 342Q60 342 90 342Q120 342 150 343Q180 344 210 347Q240 350 270 354Q300 358 330 361Q360 364 390 363Q420 362 450 355Q480 347 510 336Q540 324 570 313Q600 302 630 297Q660 292 690 296Q720 299 750 307Q780 316 810 324Q840 333 870 338Q900 344 930 345Q960 347 990 346Q1020 346 1050 344Q1080 343 1110 343Q1140 342 1170 342T1200 342M0 368Q60 368 90 368Q120 369 150 370Q180 372 210 376Q240 379 270 383Q300 387 330 389Q360 392 390 389Q420 386 450 377Q480 369 510 357Q540 345 570 336Q600 326 630 324Q660 322 690 327Q720 332 750 340Q780 349 810 356Q840 364 870 367Q900 371 930 371Q960 372 990 370Q1020 369 1050 368Q1080 368 1110 367Q1140 367 1170 367T1200 367M0 394Q60 394 90 395Q120 396 150 398Q180 400 210 404Q240 407 270 411Q300 415 330 416Q360 417 390 412Q420 408 450 399Q480 390 510 380Q540 369 570 362Q600 355 630 355Q660 355 690 361Q720 367 750 375Q780 382 810 387Q840 393 870 394Q900 396 930 396Q960 395 990 394Q1020 393 1050 392Q1080 392 1110 392Q1140 392 1170 393T1200 393M0 420Q60 420 90 421Q120 422 150 425Q180 427 210 431Q240 434 270 437Q300 440 330 440Q360 440 390 435Q420 430 450 422Q480 414 510 405Q540 397 570 393Q600 389 630 391Q660 392 690 398Q720 403 750 408Q780 414 810 417Q840 420 870 420Q900 420 930 419Q960 418 990 417Q1020 417 1050 417Q1080 417 1110 417Q1140 418 1170 419T1200 419M0 446Q60 447 90 448Q120 449 150 451Q180 454 210 457Q240 460 270 462Q300 464 330 463Q360 462 390 458Q420 454 450 447Q480 441 510 435Q540 430 570 428Q600 426 630 428Q660 430 690 434Q720 437 750 440Q780 443 810 444Q840 445 870 444Q900 443 930 442Q960 441 990 441Q1020 441 1050 441Q1080 442 1110 443Q1140 444 1170 445T1200 445M0 472Q60 473 90 474Q120 475 150 477Q180 479 210 481Q240 484 270 485Q300 487 330 486Q360 485 390 482Q420 479 450 475Q480 471 510 468Q540 465 570 464Q600 464 630 465Q660 466 690 468Q720 469 750 469Q780 470 810 469Q840 468 870 467Q900 466 930 465Q960 465 990 465Q1020 466 1050 467Q1080 468 1110 469Q1140 470 1170 471T1200 471M0 498Q60 499 90 500Q120 501 150 502Q180 504 210 506Q240 507 270 509Q300 510 330 510Q360 510 390 509Q420 508 450 506Q480 504 510 503Q540 501 570 501Q600 500 630 499Q660 499 690 498Q720 497 750 496Q780 494 810 493Q840 491 870 490Q900 489 930 490Q960 490 990 491Q1020 492 1050 493Q1080 494 1110 495Q1140 496 1170 497T1200 497M0 524Q60 524 90 525Q120 526 150 527Q180 528 210 529Q240 531 270 533Q300 534 330 536Q360 537 390 538Q420 538 450 538Q480 538 510 537Q540 536 570 534Q600 533 630 530Q660 528 690 526Q720 523 750 521Q780 518 810 517Q840 515 870 515Q900 515 930 516Q960 516 990 517Q1020 519 1050 520Q1080 521 1110 522Q1140 523 1170 523T1200 523M0 550Q60 550 90 550Q120 551 150 551Q180 552 210 554Q240 555 270 558Q300 560 330 563Q360 565 390 567Q420 570 450 570Q480 571 510 569Q540 568 570 565Q600 561 630 558Q660 554 690 550Q720 547 750 545Q780 543 810 542Q840 542 870 542Q900 542 930 543Q960 544 990 545Q1020 546 1050 547Q1080 547 1110 548Q1140 549 1170 549T1200 549M0 575Q60 575 90 575Q120 575 150 576Q180 577 210 579Q240 581 270 584Q300 587 330 591Q360 595 390 597Q420 600 450 600Q480 600 510 598Q540 595 570 591Q600 586 630 582Q660 577 690 575Q720 572 750 571Q780 570 810 570Q840 570 870 571Q900 572 930 572Q960 572 990 573Q1020 573 1050 573Q1080 574 1110 574Q1140 574 1170 575T1200 575M0 601Q60 600 90 601Q120 601 150 601Q180 602 210 605Q240 607 270 611Q300 615 330 619Q360 623 390 626Q420 628 450 627Q480 626 510 622Q540 618 570 613Q600 608 630 605Q660 601 690 600Q720 599 750 599Q780 600 810 601Q840 602 870 602Q900 602 930 602Q960 601 990 600Q1020 600 1050 600Q1080 600 1110 600Q1140 600 1170 600T1200 601M0 627Q60 626 90 626Q120 626 150 627Q180 629 210 632Q240 634 270 639Q300 643 330 647Q360 650 390 651Q420 653 450 650Q480 648 510 643Q540 638 570 634Q600 630 630 628Q660 627 690 628Q720 629 750 631Q780 633 810 634Q840 634 870 634Q900 633 930 631Q960 629 990 628Q1020 626 1050 626Q1080 625 1110 625Q1140 625 1170 626T1200 626M0 652Q60 652 90 652Q120 652 150 654Q180 655 210 659Q240 662 270 666Q300 669 330 672Q360 675 390 674Q420 674 450 670Q480 666 510 662Q540 657 570 655Q600 653 630 654Q660 655 690 659Q720 662 750 665Q780 668 810 668Q840 667 870 665Q900 662 930 659Q960 656 990 654Q1020 652 1050 651Q1080 650 1110 651Q1140 651 1170 652T1200 652' fill='none' stroke='%23000' stroke-width='1.1' /%3E%3C/svg%3E") }
 .om-app:is([data-theme^='grove'], :where([data-theme^='grove']) :not([data-theme])) { --om-ground-size: 30px; --om-ground-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' %3E%3Ccircle cx='7.5' cy='7.5' r='1.9'/%3E%3Ccircle cx='22.5' cy='22.5' r='1.9'/%3E%3C/svg%3E"); --om-ground-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 680' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M661 324Q663 330 662 336Q662 341 659 347Q656 352 651 357Q646 361 639 365Q633 369 625 372Q618 375 609 376Q600 377 592 375Q583 373 576 370Q570 366 564 362Q559 358 554 354Q549 350 545 346Q541 341 539 335Q537 330 537 324Q537 318 539 313Q542 307 546 302Q551 296 559 293Q566 290 575 288Q583 287 592 288Q600 288 608 289Q616 289 624 291Q631 293 638 296Q645 299 649 304Q654 309 657 314Q660 319 661 324ZM690 322Q692 330 691 338Q691 347 686 355Q681 362 674 369Q666 376 657 381Q648 387 637 392Q626 396 613 397Q600 398 588 395Q576 393 566 388Q556 383 548 377Q540 371 532 366Q525 360 520 353Q514 346 511 338Q508 330 508 322Q508 313 511 305Q514 296 521 288Q528 281 539 276Q550 271 563 269Q576 268 588 268Q600 269 612 270Q623 271 634 273Q646 276 655 280Q665 285 672 292Q679 299 683 306Q688 314 690 322ZM723 319Q726 330 725 341Q724 353 717 363Q711 374 701 383Q690 392 678 400Q665 408 650 414Q635 420 617 421Q600 423 583 419Q567 415 553 408Q540 402 529 394Q518 387 508 379Q498 371 490 361Q483 352 479 341Q475 330 475 318Q475 307 479 295Q483 283 492 273Q502 263 517 256Q533 250 550 248Q567 246 584 246Q600 247 616 248Q631 249 647 253Q662 256 675 263Q688 269 698 278Q707 287 713 298Q720 308 723 319ZM772 315Q777 330 775 346Q773 362 763 377Q754 391 740 404Q725 416 708 427Q691 438 670 446Q648 454 624 456Q600 458 577 453Q554 448 535 439Q517 429 501 419Q485 409 471 398Q458 387 447 373Q437 360 432 345Q427 330 426 314Q426 298 431 281Q437 265 450 251Q464 236 485 227Q506 218 530 216Q554 213 577 214Q600 214 622 216Q643 218 665 223Q686 228 704 237Q722 246 735 258Q749 271 758 285Q767 299 772 315ZM813 311Q820 330 817 350Q814 369 802 387Q790 405 772 421Q754 436 733 450Q712 463 686 473Q660 483 630 485Q600 487 572 481Q544 475 520 464Q497 453 478 440Q458 428 441 414Q424 400 412 383Q399 367 393 349Q386 330 386 310Q385 290 391 270Q398 250 415 232Q432 214 458 203Q485 193 514 189Q544 186 572 187Q600 188 627 190Q654 193 679 198Q705 204 728 216Q750 227 767 242Q783 257 795 274Q807 292 813 311ZM842 308Q849 330 846 352Q842 375 828 395Q814 415 794 432Q774 449 750 465Q726 480 696 491Q667 502 633 504Q600 507 568 500Q537 493 510 480Q484 468 462 454Q439 440 420 425Q401 409 387 390Q374 372 367 351Q360 330 358 308Q357 285 364 262Q371 239 391 219Q410 199 440 187Q470 175 504 172Q537 168 569 169Q600 170 630 173Q660 175 689 182Q718 189 743 202Q768 214 787 231Q807 248 821 267Q835 287 842 308ZM882 305Q891 330 886 356Q882 382 865 405Q848 429 825 448Q801 468 773 486Q746 504 712 516Q678 529 639 532Q600 534 563 526Q527 518 496 504Q465 490 439 475Q413 459 391 440Q368 422 353 400Q337 378 329 354Q321 330 319 304Q318 278 326 251Q334 224 357 201Q379 178 415 165Q450 151 488 147Q527 143 564 144Q600 144 635 148Q670 151 703 159Q737 167 766 182Q795 196 817 215Q840 235 857 257Q874 280 882 305ZM934 300Q944 330 938 361Q932 391 912 419Q891 446 864 469Q836 492 804 513Q771 534 731 549Q691 563 645 566Q600 569 557 560Q514 550 478 534Q442 519 410 500Q379 482 353 460Q327 438 309 413Q291 387 282 358Q272 330 270 299Q268 269 277 237Q286 205 313 178Q340 151 382 136Q424 120 469 115Q515 111 557 111Q600 112 641 116Q682 120 721 129Q760 139 794 156Q828 173 855 196Q882 218 903 244Q924 270 934 300ZM971 297Q983 330 975 364Q968 398 945 428Q922 458 892 484Q861 509 825 532Q789 555 744 571Q700 587 650 590Q600 593 553 583Q506 573 465 556Q425 539 390 519Q355 499 326 475Q297 450 278 422Q258 393 248 361Q238 330 235 296Q232 262 242 227Q253 192 283 162Q313 133 359 115Q406 98 456 93Q506 88 553 89Q600 89 645 93Q690 98 734 109Q777 120 814 138Q851 157 882 182Q912 206 936 235Q960 264 971 297ZM1002 294Q1015 330 1006 367Q998 403 972 436Q947 468 914 496Q881 523 842 548Q803 572 755 589Q707 606 654 609Q600 612 549 601Q499 591 455 573Q411 555 373 534Q334 513 304 486Q273 460 252 429Q232 398 221 364Q210 330 206 293Q203 257 214 219Q225 181 258 149Q291 117 341 99Q391 81 445 75Q499 70 549 70Q600 71 649 75Q697 80 743 92Q790 104 830 124Q870 144 903 170Q937 196 963 227Q990 258 1002 294ZM1050 290Q1064 330 1054 371Q1043 412 1015 448Q986 483 949 514Q912 545 869 572Q826 599 772 617Q719 636 660 639Q600 642 544 630Q487 619 438 600Q389 581 346 558Q303 534 269 505Q235 475 213 440Q190 406 178 368Q165 330 161 289Q157 248 169 206Q182 164 219 129Q256 94 312 74Q368 54 428 47Q487 41 544 41Q600 42 654 47Q708 52 759 66Q810 80 855 102Q899 124 937 153Q975 181 1006 215Q1036 250 1050 290ZM1101 285Q1116 330 1104 375Q1092 421 1060 460Q1027 500 986 534Q945 568 897 598Q849 627 790 647Q731 667 666 670Q600 673 538 661Q476 649 421 629Q366 609 318 583Q270 557 232 524Q195 491 170 452Q146 414 132 372Q119 330 114 285Q109 239 123 193Q137 146 178 107Q220 69 282 47Q344 25 410 18Q476 10 538 11Q600 11 660 17Q720 23 776 38Q832 54 881 78Q930 103 973 134Q1016 165 1051 203Q1085 241 1101 285ZM1134 282Q1150 330 1137 378Q1123 426 1088 468Q1054 510 1010 546Q967 582 916 614Q865 645 802 666Q739 686 669 689Q600 692 534 680Q468 668 410 648Q351 627 299 600Q248 572 208 537Q168 502 143 460Q118 419 103 374Q88 330 83 282Q77 234 92 184Q107 134 152 94Q197 53 263 30Q329 7 398 -1Q468 -9 534 -9Q600 -9 663 -2Q727 4 786 21Q845 38 898 63Q950 89 997 122Q1043 154 1081 194Q1118 234 1134 282ZM1170 279Q1187 330 1172 381Q1156 433 1119 477Q1082 521 1036 560Q989 598 935 631Q880 664 814 685Q747 707 673 710Q600 713 530 700Q460 688 397 667Q334 646 279 618Q224 589 182 551Q140 513 114 469Q88 424 72 377Q56 330 50 279Q44 227 60 175Q77 122 125 79Q173 36 243 12Q313 -12 386 -21Q460 -30 530 -30Q600 -30 667 -23Q735 -15 797 3Q860 21 915 48Q971 75 1021 109Q1072 143 1112 185Q1153 228 1170 279ZM1223 274Q1241 330 1224 386Q1206 442 1165 490Q1124 538 1074 580Q1024 622 964 657Q904 693 832 715Q759 738 679 741Q600 744 524 731Q448 719 379 697Q310 676 249 644Q189 613 143 571Q98 529 70 481Q42 433 25 381Q7 330 0 274Q-7 218 12 161Q30 104 84 58Q137 11 213 -15Q288 -41 368 -51Q448 -61 524 -62Q600 -62 673 -54Q746 -45 814 -25Q881 -5 942 24Q1003 53 1059 89Q1115 126 1160 172Q1205 218 1223 274ZM1270 270Q1289 330 1269 390Q1250 450 1206 501Q1162 553 1108 598Q1054 642 990 680Q925 718 847 741Q769 764 685 767Q600 771 519 758Q438 746 363 724Q288 701 223 668Q157 634 109 589Q61 544 32 492Q2 440 -17 385Q-36 330 -43 270Q-51 210 -30 149Q-10 88 48 39Q105 -10 186 -38Q267 -66 352 -78Q437 -89 518 -90Q600 -91 678 -81Q756 -71 828 -50Q900 -28 966 3Q1031 34 1092 72Q1153 110 1202 160Q1251 210 1270 270ZM1301 267Q1320 330 1299 393Q1278 455 1232 509Q1186 563 1130 609Q1073 656 1006 695Q939 733 857 757Q775 780 688 784Q600 787 516 775Q431 763 352 741Q274 719 205 684Q136 649 86 601Q37 554 6 499Q-24 445 -44 388Q-64 330 -72 267Q-80 205 -58 141Q-35 78 25 27Q86 -24 170 -53Q254 -82 342 -95Q430 -107 515 -108Q600 -109 681 -99Q763 -88 838 -65Q912 -42 981 -10Q1049 21 1114 61Q1178 100 1230 152Q1282 204 1301 267Z' fill='none' stroke='%23000' stroke-width='1.8' /%3E%3C/svg%3E") }
 .om-app:is([data-theme^='atlas'], :where([data-theme^='atlas']) :not([data-theme])) { --om-ground-size: 28px; --om-ground-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' %3E%3Cpath d='M10.5 13.5h7v1h-7zM13.5 10.5h1v7h-1z'/%3E%3C/svg%3E"); --om-ground-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 680' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M800 0V20H780V40H760V140H780V200H760V240H780V260H820V240H880V220H900V120H920V80H900V40H880V0M240 440H260V460H300V560H260V520H240V480H220V460H240V440M760 0V100H740V240H760V280H780V300H800V320H780V340H760V400H820V380H840V320H820V280H840V260H880V240H900V200H920V100H940V80H920V40H900V0M200 420H260V440H300V460H320V480H340V540H320V560H300V580H260V560H240V520H220V480H200V420M760 0V20H740V100H720V120H700V180H720V220H740V260H760V300H740V400H720V440H740V460H760V440H800V420H820V400H840V380H860V300H880V280H900V220H920V200H940V40H920V0M280 380H320V460H360V480H380V520H360V540H340V560H320V600H300V620H280V600H260V580H240V560H220V520H200V460H180V440H200V400H280V380M540 0V20H520V80H560V60H580V40H560V0M740 0V40H720V80H700V100H680V80H640V100H620V120H600V140H620V160H680V200H700V220H720V260H740V280H720V400H700V440H720V480H780V460H800V440H820V420H840V400H860V380H880V360H940V300H920V220H960V40H940V20H920V0M260 680V640H240V580H220V560H200V520H180V400H200V380H260V360H280V340H300V360H340V440H360V460H380V480H400V500H380V540H360V560H340V580H320V620H300V660H320V680M1200 620H1140V640H1100V600H1120V560H1160V500H1180V440H1200M700 680V640H720V620H760V640H780V660H820V680M340 0V40H360V80H400V60H420V40H460V60H480V80H520V100H540V120H560V140H580V160H600V180H620V260H640V240H700V260H720V280H700V300H680V320H700V480H720V500H780V480H800V460H820V440H840V420H860V400H980V380H1000V300H960V260H980V240H1000V200H980V100H1020V80H1000V40H980V20H940V0M580 0V20H600V80H700V60H720V0M240 680V640H220V620H140V580H180V520H160V400H180V380H220V360H260V320H340V340H360V420H380V440H400V540H360V580H340V620H320V660H340V680M1060 680V660H1080V600H1100V560H1120V540H1140V520H1160V440H1180V400H1200M680 680V560H660V540H720V580H760V600H780V620H800V640H840V660H860V680M40 0V140H0M300 0V20H320V60H340V80H360V100H380V160H420V100H440V80H480V100H520V140H540V160H560V180H600V240H580V300H600V320H680V360H700V380H680V500H600V540H620V560H640V580H660V660H680V680M600 0V20H620V60H700V0M1020 0V40H1040V100H1060V180H1040V240H1020V300H1040V340H1020V380H1000V420H960V440H940V420H860V440H840V460H820V480H800V520H740V560H780V580H800V600H820V620H840V640H880V660H920V640H960V660H980V680M0 220H20V240H100V220H140V240H160V260H140V300H120V340H80V320H20V340H0M0 420H60V460H80V480H60V500H40V520H20V540H40V560H60V600H100V580H120V560H140V540H160V520H140V500H160V480H140V400H160V380H180V360H220V340H240V320H260V300H300V280H320V300H360V320H380V340H420V360H440V380H500V400H480V420H460V440H440V460H420V520H400V540H380V560H360V600H340V660H360V680M1040 680V660H1060V580H1080V540H1120V520H1140V460H1160V400H1180V380H1200M20 680V660H40V640H60V620H100V640H200V660H220V680M60 0V160H40V180H0M280 0V20H300V60H320V80H340V100H360V120H340V180H380V200H420V180H440V160H460V140H480V160H500V180H560V200H580V240H560V320H580V340H660V360H680V400H660V460H620V480H600V500H580V560H560V600H580V620H600V600H640V660H660V680M1200 360H1160V400H1140V500H1120V520H1040V660H980V620H960V600H920V580H860V600H840V580H820V560H800V520H820V480H840V460H860V440H960V460H1000V480H1020V420H1040V400H1060V360H1040V340H1060V300H1120V220H1080V100H1060V20H1140V0M1200 160H1160V140H1140V100H1160V80H1180V40H1200M0 200H140V220H220V200H280V240H200V260H180V280H160V300H260V280H300V260H340V280H360V300H380V320H400V340H440V360H520V380H540V420H500V440H480V480H440V520H420V540H400V560H380V600H360V620H380V680M0 360H20V340H60V380H0M140 0V20H120V80H80V120H60V140H80V180H100V200H200V180H280V160H300V140H320V80H300V60H280V0M1120 20H1140V40H1160V60H1140V80H1120V100H1100V80H1080V60H1100V40H1120V20M420 200H540V220H560V240H540V280H520V320H500V340H440V320H400V300H380V240H400V220H420V200M1200 320H1160V220H1180V200H1200M400 680V660H420V640H400V580H420V560H440V520H460V500H500V480H520V460H560V440H580V420H560V360H660V420H640V440H620V460H580V480H560V560H540V580H520V640H500V660H480V680M1080 420H1100V480H1040V440H1080V420M880 460H960V480H980V540H860V560H820V540H840V500H860V480H880V460M160 0V80H120V100H100V120H80V140H100V180H200V160H280V140H300V80H280V60H260V0M460 220H500V280H480V300H420V260H440V240H460V220M580 380H640V420H600V400H580V380M900 480H960V520H920V500H900V480M500 500H520V520H540V560H520V580H500V600H480V640H460V520H500V500' fill='none' stroke='%23000' stroke-width='1.1' /%3E%3C/svg%3E") }
+
+/* A missing value is a gap, not a zero. */
+.om-chart [data-gap] > b, .om-ch-bars-plot > i[data-gap] { visibility: hidden }
+
+/* ---------- Paper ----------
+   Browsers leave backgrounds out when they print, and here a background can be the bar or the mark itself. */
+@media print {
+  .om-app, .om-app *, .om-app *::before, .om-app *::after { print-color-adjust: exact }
+  .om-site-nav, .om-topbar { position: static }
+  .om-toast { display: none }
+}

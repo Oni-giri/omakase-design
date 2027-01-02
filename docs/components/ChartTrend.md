@@ -8,6 +8,7 @@ chart.update(newData);
 ```
 
 - `values` run oldest first and the last one is now. `unit` is `day`, `week` or `month` and sets the words in the readings.
+- Use `null` where there is no value: the line stops and starts again. A value below zero is drawn at zero, its reading keeps the real figure, and `chart.note` says so. For a figure that is often negative, such as profit, show a Table.
 - Smooth in Studio and Grove, straight in Signal and Atlas. The smooth line never rises above or dips below a real value.
 - Holds a year of weeks. One series only; to compare two, use two charts on the same scale.
 

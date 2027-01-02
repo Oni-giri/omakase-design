@@ -97,7 +97,7 @@ Then ask for a screen. The agent installs Omakase, follows [its guide](AGENTS.md
 </html>
 ```
 
-Add `js/omakase.js` for icons, charts, and following the system's light or dark setting.
+Add `js/omakase.js` for icons, charts, and following the system's light or dark setting. It works in Chrome and Edge 120, Firefox 128, Safari 17.5, and newer.
 
 **To look around first**, clone the repo and open `examples/index.html`. It shows every part in any style.
 
@@ -127,7 +127,7 @@ Add `js/omakase.js` for icons, charts, and following the system's light or dark 
 ```bash
 npm install && npx playwright-core install chromium   # once
 npm run build                                         # after any change
-npm run verify                                        # every part, eight themes, two widths
+npm run verify                                        # every part, eight themes, three widths
 npm run pictures                                      # the pictures on this page
 ```
 
@@ -135,4 +135,8 @@ To release: add an entry with its upgrade steps at the top of `CHANGELOG.md`, se
 
 </details>
 
-The font is [Geist](https://github.com/vercel/geist-font), under the [Open Font License](fonts/LICENSE-Geist.txt). The icons are [Lucide](https://lucide.dev). Folio, its clients and its people are made up.
+## Licence
+
+Copyright 2026 Oni-giri. [Apache License 2.0](LICENSE): use it in anything, also in products you sell, and keep the licence and the [notices](THIRD-PARTY-NOTICES.md) with your copy.
+
+The font is [Geist](https://github.com/vercel/geist-font), under the [Open Font License](fonts/LICENSE-Geist.txt). The icons are [Lucide](https://lucide.dev), under the ISC licence. Folio, its clients and its people are made up.

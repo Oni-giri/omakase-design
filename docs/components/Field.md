@@ -14,6 +14,7 @@ A label with one input, select or text area, and room for a hint or an error.
 - Every input has a visible label. A placeholder is an example, never the label.
 - An error says what to do: “Enter a project name.” Set `aria-invalid="true"` and point `aria-describedby` at it.
 - Show an error after the person leaves the field or submits, not while they type.
+- A hint goes in the same place as an error: `<span class="om-hint" id="name-hint">…</span>`, also named in `aria-describedby`.
 - Use the native `<select>`. Where the browser allows, the open list matches the rest.
 
 See it: [`examples/components/Field.html`](../../examples/components/Field.html)

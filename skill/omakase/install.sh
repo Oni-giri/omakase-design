@@ -4,16 +4,27 @@
 # Installs the latest release from 1.0 on. Pin one with OMAKASE_REF=1.0.0, or name a branch for unreleased work.
 # Releases from 1.0 on are tagged without a leading v. Older copies of this script look for v tags only, so an app on 0.x
 # never moves to 1.0 by itself: 1.0 is another design, with other markup.
-# Re-running replaces the target folder, nothing else, and prints which entries of CHANGELOG.md to read.
+# Re-running replaces the target folder, nothing else, and prints which entries of CHANGELOG.md to read. It only ever
+# replaces a folder that holds Omakase: any other folder that is not empty is left alone.
 set -euo pipefail
 
 REPO="${OMAKASE_REPO:-https://github.com/Oni-giri/omakase-design}"
 REF="${OMAKASE_REF:-}"
 if [ -z "$REF" ]; then
-  REF="$(git ls-remote --tags --refs "$REPO" | sed 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
+  TAGS="$(git ls-remote --tags --refs "$REPO")" || { echo "Could not reach $REPO, so nothing was changed." >&2; exit 1; }
+  REF="$(printf '%s\n' "$TAGS" | sed 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
   if [ -z "$REF" ]; then REF="main"; echo "No release found, so this installs the newest work from main."; fi
 fi
 if [ $# -ge 1 ]; then TARGET="$1"; elif [ -d src ]; then TARGET="src/omakase"; else TARGET="omakase"; fi
+TARGET="${TARGET%/}"
+
+# Look before anything is downloaded or deleted.
+if [ -e "$TARGET" ] && [ ! -d "$TARGET" ]; then echo "$TARGET is a file, not a folder. Nothing was changed." >&2; exit 1; fi
+if [ -d "$TARGET" ] && [ -n "$(ls -A "$TARGET")" ] && { [ ! -f "$TARGET/VERSION" ] || [ ! -f "$TARGET/css/omakase.css" ]; }; then
+  echo "$TARGET already holds other files, and installing would delete them. Nothing was changed." >&2
+  echo "Name a folder for Omakase alone, such as $TARGET/omakase." >&2
+  exit 1
+fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -33,25 +44,32 @@ case "$OLD" in
   fi ;;
 esac
 
-rm -rf "$TARGET"
-mkdir -p "$TARGET"
-cp -R "$TMP/omakase/css" "$TMP/omakase/fonts" "$TMP/omakase/tokens" "$TMP/omakase/js" "$TMP/omakase/docs" "$TMP/omakase/examples" "$TARGET/"
-rm -rf "$TARGET/docs/pictures"   # only for the readme
-cp "$TMP/omakase/AGENTS.md" "$TMP/omakase/CHANGELOG.md" "$TARGET/"
-mkdir -p "$TARGET/scripts" && cp "$TMP/omakase/scripts/check.mjs" "$TMP/omakase/scripts/known.json" "$TARGET/scripts/"
+# Put the new copy together beside the old one, and swap them at the very end: if anything fails, the old one is still there.
+mkdir -p "$(dirname "$TARGET")"
+NEXT="$(mktemp -d "$(dirname "$TARGET")/.omakase-XXXXXX")"
+trap 'rm -rf "$TMP" "$NEXT"' EXIT
+for PART in css fonts tokens js docs examples AGENTS.md CHANGELOG.md LICENSE THIRD-PARTY-NOTICES.md; do
+  if [ -e "$TMP/omakase/$PART" ]; then cp -R "$TMP/omakase/$PART" "$NEXT/"; fi
+done
+rm -rf "$NEXT/docs/pictures"   # only for the readme
+mkdir -p "$NEXT/scripts" && cp "$TMP/omakase/scripts/check.mjs" "$TMP/omakase/scripts/known.json" "$NEXT/scripts/"
 
 # React components, once the release has them and the project uses React.
 STACK="html"
 if [ -f package.json ] && grep -q '"react"' package.json; then
   STACK="react"
-  if [ -d "$TMP/omakase/react" ]; then cp -R "$TMP/omakase/react" "$TARGET/react"; fi
+  if [ -d "$TMP/omakase/react" ]; then cp -R "$TMP/omakase/react" "$NEXT/react"; fi
 fi
 TW="none"
 if [ -f package.json ] && grep -q '"tailwindcss"' package.json; then
   if grep -Eq '"tailwindcss": *"[\^~]?4' package.json; then TW="v4"; else TW="v3"; fi
 fi
 
-printf '%s (%s@%s, %s)\n' "$NEW" "$REPO" "$SHA" "$REF" > "$TARGET/VERSION"
+printf '%s (%s@%s, %s)\n' "$NEW" "$REPO" "$SHA" "$REF" > "$NEXT/VERSION"
+chmod 755 "$NEXT"
+rm -rf "$TARGET"
+mv "$NEXT" "$TARGET"
+
 if [ -n "$OLD" ] && [ "$OLD" != "$NEW" ]; then
   echo "Omakase updated from $OLD to $NEW in $TARGET (stack: $STACK, tailwind: $TW)"
   echo "Read $TARGET/CHANGELOG.md: every entry newer than $OLD, oldest first, and apply its Upgrade steps."
@@ -60,4 +78,4 @@ elif [ -n "$OLD" ]; then
 else
   echo "Omakase $NEW installed in $TARGET (stack: $STACK, tailwind: $TW)"
 fi
-echo "Next: wire it up as $TARGET/AGENTS.md section 1 says, then build, then: node $TARGET/scripts/check.mjs src"
+echo "Next: wire it up as $TARGET/AGENTS.md section 1 says, then build, then: node $TARGET/scripts/check.mjs $([ -d src ] && echo src || echo .)"

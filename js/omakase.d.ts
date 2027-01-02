@@ -8,12 +8,12 @@ interface State { label: string; tone: Tone }
 interface Person { name: string; initials?: string; tone?: Tone }
 
 interface LoadData { states: State[]; rows: (Person & { /** One number per state. */ parts: number[]; total?: number; names?: (string[] | undefined)[] })[] }
-interface BarsData { rows: (State & { value: number; before?: number })[]; total?: number; share?: boolean; beforeLabel?: string }
+interface BarsData { rows: (State & { value: number | null; before?: number | null })[]; total?: number; share?: boolean; beforeLabel?: string }
 interface PetalsData { parts: Part[]; /** Which part the large figure is about, counted from 0. The last by default. */ headline?: number; caption?: string }
 interface StripData { parts: Part[] }
 interface RingData { value: number; total: number; label?: string; rest?: string; tone?: Tone }
 interface ProgressData { rows: (Person & { value: number; total: number })[]; tone?: Tone }
-interface SeriesData { /** Oldest first. The last value is now. */ values: number[]; tone?: Tone; unit?: 'day' | 'week' | 'month' }
+interface SeriesData { /** Oldest first. The last value is now. null leaves a gap; below zero is drawn at zero. */ values: (number | null)[]; tone?: Tone; unit?: 'day' | 'week' | 'month' }
 
 interface ChartData {
   load: LoadData; units: LoadData; bars: BarsData;
@@ -21,7 +21,7 @@ interface ChartData {
   trend: SeriesData; steps: SeriesData; weeks: SeriesData; days: SeriesData; spark: SeriesData;
 }
 interface Chart<T> {
-  /** Says when one mark stands for several, for example "One block is 5." Empty otherwise. */
+  /** Says when one mark stands for several, for example "One block is 5.", or when a value is below zero. Empty otherwise. */
   readonly note: string;
   update(data: T): void;
   remove(): void;

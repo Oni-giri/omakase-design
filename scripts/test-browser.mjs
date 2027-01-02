@@ -1,4 +1,4 @@
-// Opens every example in all eight themes, on a desktop and on a phone. Fails on a script error, a missing file,
+// Opens every example in all eight themes, on a desktop, a phone and the smallest phone. Fails on a script error, a missing file,
 // a page that scrolls sideways, or an accessibility problem. Once: npx playwright-core install chromium
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -22,9 +22,9 @@ const pages = readdirSync(new URL('examples/components/', root)).filter((f) => f
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const problems = [];
 let seen = 0;
-const jobs = pages.flatMap((f) => themes.flatMap((theme) => [1280, 390].map((width) => [f, theme, width])));
+const jobs = pages.flatMap((f) => themes.flatMap((theme) => [1280, 390, 320].map((width) => [f, theme, width])));
 // An opening drawn for one product comes in one theme.
-if (!only || 'landings'.startsWith(only)) for (const f of readdirSync(new URL('examples/landings/', root)).filter((x) => x.endsWith('.html'))) for (const width of [1280, 390]) jobs.push(['../landings/' + f, 'grove-light', width]);
+if (!only || 'landings'.startsWith(only)) for (const f of readdirSync(new URL('examples/landings/', root)).filter((x) => x.endsWith('.html'))) for (const width of [1280, 390, 320]) jobs.push(['../landings/' + f, 'grove-light', width]);
 await Promise.all(Array.from({ length: 8 }, async () => { for (let job; (job = jobs.shift());) {
   const [f, theme, width] = job;
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' }), say = (m) => problems.push(`${f.slice(0, -5)}, ${theme}, ${width}px: ${m}`);
@@ -40,4 +40,4 @@ await Promise.all(Array.from({ length: 8 }, async () => { for (let job; (job = j
 } }));
 await browser.close(); server.close();
 if (problems.length) { console.log([...new Set(problems)].join('\n')); console.log(`\n${problems.length} problem(s) in ${seen} views.`); process.exit(1); }
-console.log(`${seen} views: ${pages.length} parts, ${themes.length} themes, two widths. No problems.`);
+console.log(`${seen} views: ${pages.length} parts, ${themes.length} themes, three widths. No problems.`);

@@ -12,17 +12,18 @@ body { margin: 0 }
 .paper > img.front { z-index: 2 }
 .paper .om-site-nav { position: relative; background: none }
 .words { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--om-space-5); padding: var(--om-space-10) var(--om-space-5) 0; text-align: center }
-.words h1 { margin: 0; font-size: clamp(2.6rem, 5.8cqi, 5.5rem); font-weight: 500; line-height: 1; letter-spacing: -.058em }
-.words p { margin: 0; max-inline-size: 20em; font-size: 1.1875rem; line-height: 1.45; letter-spacing: -.02em; color: var(--om-muted); text-wrap: balance }
+.words h1 { margin: 0; font-size: clamp(2.6rem, 5.8cqi, 5.5rem); font-weight: 500; line-height: 1; letter-spacing: -.058em } /* omakase-ignore: a headline drawn for this page */
+.words p { margin: 0; max-inline-size: 20em; font-size: 1.1875rem; line-height: 1.45; letter-spacing: -.02em; color: var(--om-muted); text-wrap: balance } /* omakase-ignore: set to go with the headline */
 .words .om-cta { justify-content: center }
 .product { position: absolute; inset-block-start: max(30rem, 33cqi); inset-inline-start: 50%; inline-size: min(65rem, 100% - 2.5rem); margin: 0; translate: -50% 0; border-radius: var(--om-radius-xl); overflow: clip; background: var(--om-surface); box-shadow: 0 0 0 1px var(--om-edge), var(--om-shadow-lg) }
 @container paper (max-width: 40rem) { .product { inset-block-start: 27rem } }
+@container paper (max-width: 22rem) { .product { inset-block-start: 29rem } }
 </style></head>
 <body>
 <div class="om-app om-website" data-density="comfortable">
 <div class="om-site paper">
 <img src="cut-paper-back.webp" alt="">
-<nav class="om-site-nav" aria-label="Main"><a class="om-site-brand" href="#"><svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 15 2v3L3 8.5zM3 10l17-4.9v3L3 13zM3 14.5l13-3.8v3l-10 3V21l-3 1z"></path></svg>Folio</a><div class="om-site-links"><a href="#">Preview</a><a href="#">Workflow</a><a href="#">FAQ</a></div><a class="om-cta-main om-sm" href="#">Open demo</a></nav>
+<nav class="om-site-nav" aria-label="Main"><a class="om-site-brand" href="#"><svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 15 2v3L3 8.5zM3 10l17-4.9v3L3 13zM3 14.5l13-3.8v3l-10 3V21l-3 1z"></path></svg>Folio</a><div class="om-site-links" id="site-links" popover onclick="this.hidePopover()"><a href="#">Preview</a><a href="#">Workflow</a><a href="#">FAQ</a></div><a class="om-cta-main om-sm" href="#">Open demo</a><button class="om-site-menu" type="button" popovertarget="site-links" aria-label="Menu"></button></nav>
 <main>
 <header class="words"><h1>From first sketch<br>to final file.</h1><p>The brief, the versions and the yes, in one place.</p><div class="om-cta" data-on="light"><a class="om-cta-main" href="#">Open demo</a><a class="om-cta-more" href="#">See how it works</a></div></header>
 <figure class="product"><div class="om-proof" role="img" aria-label="Sample Folio workspace with 8 active projects, 4 in review and 4 approved. The project list pairs each client with a deliverable, a lead and a status."> <div class="om-proof-grid" aria-hidden="true"> <div class="om-proof-side"> <b class="om-site-brand"><svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 15 2v3L3 8.5zM3 10l17-4.9v3L3 13zM3 14.5l13-3.8v3l-10 3V21l-3 1z"></path></svg>Folio</b> <div class="om-nav"> <span class="om-nav-item" aria-current="page"><svg class="om-icon" style="width:16px;height:16px" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>Overview<span class="om-meta"></span></span><span class="om-nav-item"><svg class="om-icon" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>All projects<span class="om-meta">12</span></span><span class="om-nav-item"><svg class="om-icon" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M6 5v11"></path><path d="M12 5v6"></path><path d="M18 5v14"></path></svg>Project board<span class="om-meta"></span></span> <div class="om-nav-group">Workflow</div>

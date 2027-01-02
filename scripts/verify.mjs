@@ -6,6 +6,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const steps = [
   ['Generated files up to date', ['scripts/build.mjs', '--check']],
   ['Style check on the examples', ['scripts/check.mjs', 'examples']],
+  ['Style check and installer, on code made for the purpose', ['scripts/test-tools.mjs']],
+  ['Cases that broke once, in Chromium', ['scripts/test-cases.mjs']],
   ['Every example in every theme, in Chromium', ['scripts/test-browser.mjs']],
 ];
 let failed = 0;

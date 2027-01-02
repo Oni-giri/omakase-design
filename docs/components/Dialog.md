@@ -10,7 +10,7 @@ Asks for something before the page can go on. Uses the native `<dialog>`, so foc
 </dialog>
 ```
 
-- Open it with `showModal()`. It fades and rises on its own, and leaves the same way.
+- Open it with `showModal()`. It fades and rises on its own, and leaves the same way. Close and Cancel need one line of yours: `onclick="this.closest('dialog').close()"`.
 - The title is the task and the primary button repeats its verb: “New project”, “Create project”.
 - To remove something, use `om-danger` in the foot and say what is lost. If it can be undone, skip the dialog and show a Message with Undo.
 - Two or three fields. Longer forms get their own page.

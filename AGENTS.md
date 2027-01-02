@@ -11,11 +11,15 @@ Read this file, then `docs/principles.md`. `docs/components.md` lists every part
 | Any HTML | `<link rel="stylesheet" href="omakase/css/omakase.css">`, `<html data-theme="studio-light">`, `<body class="om-app">` |
 | Vite, webpack, Astro | `import './omakase/css/omakase.css'` once, in the entry file. The bundler finds the fonts |
 | React | The same stylesheet and the same markup, with `className`. Ready-made React components come in 1.1 |
-| Tailwind v3 | Also `presets: [require('./omakase/tokens/tailwind.preset.cjs')]` |
-| Tailwind v4 | `@import "tailwindcss"; @import "./omakase/css/omakase.css"; @import "./omakase/tokens/tailwind-v4.css";` |
+| Tailwind v3 | Also `presets: [require('./omakase/tokens/tailwind.preset.cjs')]`. Where a part wins over a utility, write `!mt-8` |
+| Tailwind v4 | `@import "tailwindcss"; @import "./omakase/css/omakase.css" layer(components); @import "./omakase/tokens/tailwind-v4.css";` The layer lets utilities such as `mt-8` and `hidden` win over a part |
 
 - Keep `css/` and `fonts/` side by side. Never add a font link to another host.
 - Load `js/omakase.js` only for icons, charts, or to follow the system's light or dark setting. It puts `Omakase` on `window`; its types are in `js/omakase.d.ts`.
+- To follow the system without a flash of the other mode, load the script and call `Omakase.theme` in `<head>`, before the style sheet paints anything.
+- On a server (Next, Astro), the script loads and `Omakase.icon()` works. Call `chart()` and `theme()` in the browser only, for example in `useEffect`.
+- Charts set their sizes in `style` attributes. Under a strict content security policy, allow `style-src 'unsafe-inline'`, or the marks are drawn in the wrong size.
+- It needs Chrome or Edge 120, Firefox 128, Safari 17.5, or newer.
 - `css/omakase.css` is generated. Do not edit it in an app.
 
 Then choose, and ask only if it is unclear:
@@ -27,7 +31,7 @@ Then choose, and ask only if it is unclear:
 ## 2. Build a screen
 
 1. Find the parts in `docs/components.md`. Start a workspace from `examples/components/Workspace.html`, a public page from `Website.html`, an assistant from `Chat.html`.
-2. Copy the markup from the part's page and keep its classes.
+2. Copy the markup from the part's page and keep its classes. Small helpers that have no page: `om-link` for a link in a text, `om-hint` for help under a field, `om-filters` around the filters above a list, and `om-sr-only` for words only a screen reader needs.
 3. Write your own CSS for layout only, with tokens: `var(--om-gap)`, never `12px`; `var(--om-muted)`, never a colour code.
 4. If a part is missing, build it from tokens, and say so at the end so it can be added here.
 
@@ -37,8 +41,10 @@ Then choose, and ask only if it is unclear:
 - Say what a colour means with `data-tone`: `blue` under way, `amber` waiting, `green` done, `red` late or broken, `purple` repeats, `neutral` no state. Never use a tone as decoration.
 - Colour never speaks alone: a word or a figure stands beside it.
 - Draw charts with `Omakase.chart()`, not another library and not by hand. Show `chart.note` when it has one.
-- Use `Omakase.icon()` for icons. No other icon family, no emoji.
+- A value below zero is drawn at zero, and a missing one (`null`) leaves a gap. The words keep the real figure.
+- Use `Omakase.icon()` for icons, with a name from `docs/icons.md`. No other icon family, no emoji.
 - Set no corner, shadow, font or letter spacing by hand. Each style has its own.
+- A part of a page in another mode, such as a dark section on a light page, needs both: `class="om-app" data-theme="studio-dark"`.
 - Nothing loops, follows the pointer or scrolls by itself. A public page may have one still effect: `Ground` or `EdgeLight`.
 - Only things that can be pressed have an edge or an arrow.
 - Folio, its clients and its people are examples. Never ship them.
@@ -49,7 +55,7 @@ Plain and short, in sentence case. Buttons name their result: "Create project", 
 
 ## 5. Before you finish
 
-1. Run `node omakase/scripts/check.mjs src`. It finds classes, variables, tones and themes that do not exist, hard-coded colours, endless animation and emoji. Fix every hit, or add `omakase-ignore` to the line and say why.
+1. Run `node omakase/scripts/check.mjs src`, with the folder that holds your pages. It finds classes, variables, tones, themes, icons and charts that do not exist, hard-coded colours, corners, shadows and fonts, endless animation and emoji. If it says there was nothing to read, the folder is wrong. Fix every hit, or add `omakase-ignore` to the line and say why.
 2. Look at the screen at 1280px and 390px, in light and in dark.
 3. Go through it with the keyboard only.
 4. Try it with an empty list, and with the longest list you expect.

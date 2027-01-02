@@ -1,7 +1,8 @@
 {
   "name": "omakase-design",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Omakase: a design system for tools people work in all day and the public pages that introduce them. One set of parts, four styles, light and dark.",
+  "license": "Apache-2.0",
   "type": "module",
   "files": [
     "css",
@@ -10,6 +11,8 @@
     "js",
     "AGENTS.md",
     "CHANGELOG.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
     "docs",
     "examples"
   ],

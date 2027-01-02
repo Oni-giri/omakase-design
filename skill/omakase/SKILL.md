@@ -11,7 +11,7 @@ This project's UI follows the Omakase design system. The design decisions are ma
 
 Look for an `omakase/` folder (usually `src/omakase/` or `./omakase/`) with `AGENTS.md` and `VERSION`.
 
-- **Missing:** run `bash <this skill's folder>/install.sh` from the project root. Pass a folder as the first argument to choose where it goes.
+- **Missing:** run `bash <this skill's folder>/install.sh` from the project root. Pass a folder as the first argument to choose where it goes. The folder is for Omakase alone, such as `app/omakase`; the script refuses one that holds other files.
 - **There, and the version starts with 0:** keep it. Follow the `AGENTS.md` in that folder, not this skill's rules. Move it to 1.0 only if the person asks for that, with `docs/upgrade-1.0.md` from the repo.
 - **There, and the person wants an update:** see "Updating".
 - **No network or git:** say so, and ask the person to run the script or add the folder by hand.

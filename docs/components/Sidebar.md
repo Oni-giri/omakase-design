@@ -16,7 +16,7 @@ The main navigation of a workspace: places first, then saved views, then people.
 </aside>
 ```
 
-- Give the root `om-app om-workspace`. Put the bar and the page beside it in `om-shell`; under 48rem the bar hides and you provide the menu button.
+- Give the root `om-app om-workspace`. Put the bar and the page beside it in `om-shell`; under 48rem the bar hides and you provide the menu button. Open the same links from it in a Dialog, in `<nav class="om-mobile-nav">`.
 - `aria-current="page"` marks where you are; the selection slides to it.
 - `om-tree` draws the branch lines for a group that belongs to the item above.
 - Counts go at the end in `om-meta`. Leave out a count of zero.

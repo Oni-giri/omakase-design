@@ -4,6 +4,40 @@ Every release of Omakase, newest first. Versions follow [semantic versioning](ht
 
 **For agents updating an app:** read every entry newer than the version in the app's `omakase/VERSION`, oldest first, and apply its **Upgrade steps**. Then run `node omakase/scripts/check.mjs src` and look at the app in light and dark. An app on 0.x does not move to 1.0 in an ordinary update, see [`docs/upgrade-1.0.md`](docs/upgrade-1.0.md).
 
+## [1.0.2] — 2027-01-02
+
+Fixes from an independent review of 1.0.1.
+
+### Added
+- A licence: Apache 2.0, with the notices for Lucide and Geist in `THIRD-PARTY-NOTICES.md`. The installer copies both.
+- `om-site-menu`, the menu button of a public page. On phones and small tablets the links open under the bar, without a script.
+- `docs/icons.md` lists every icon name.
+- In a chart, `null` leaves a gap, and an empty list says "No data yet."
+- The browsers it needs are in the readme. Older Safari and Firefox no longer lose the workspace and website styles.
+
+### Fixed
+- `SiteNav`: on a phone the button no longer leaves the screen, and without links it stays on the right. The bar is solid, so the page no longer shows through it.
+- Tables, boards, filters and `om-toast` look right on any page, not only inside `om-workspace`.
+- Full pages no longer show the browser's 8px margin.
+- Long words in large titles break with a hyphen, when the page has a `lang`.
+- On a phone, a `Metric` without a chart keeps its note, and its figure stands at the end of the line.
+- Nothing scrolls sideways at 320px. Every part is now tested at that width too.
+- Printed pages keep their bars and marks.
+- Charts: an infinite value no longer freezes the page. A value below zero keeps its real figure in the words, and `chart.note` says it is drawn at zero. Every label is escaped. A chart made before it is on the page takes the right style.
+- `Omakase.theme()`: a new choice ends an earlier `auto`, and an unknown mode is an error.
+- `js/omakase.js` loads on a server. Icons work there.
+- The style check fails when it had nothing to read. It now also finds `rgb()` and named colours, corners, shadows and fonts set by hand, and icons and charts that do not exist. Ids, addresses and storage keys that start with `om-` are left alone.
+- The installer never replaces a folder that holds anything but Omakase, and keeps the old copy until the new one is ready.
+
+### Changed
+- `--font-sans` and `--font-mono` are now `--om-font-sans` and `--om-font-mono`, so they no longer change the font of the page around Omakase. In the Tailwind files, the families are `om-sans` and `om-mono`.
+
+### Upgrade steps
+1. In `SiteNav`, give `om-site-links` an `id` and `popover`, and add the `om-site-menu` button at the end of the bar, as in `docs/components/SiteNav.md`. Without it the links stay in the bar.
+2. If your own CSS uses `var(--font-sans)` or `var(--font-mono)` from Omakase, use `var(--om-font)` or `var(--om-mono)`. With Tailwind, replace `font-sans` by `font-om-sans` and `font-mono` by `font-om-mono` where you want Omakase's fonts outside `om-app`.
+3. With Tailwind v4, import the style sheet in a layer: `@import "./omakase/css/omakase.css" layer(components);`. Utilities then win over parts, so look at the places where you use both.
+4. Run the style check again. It is stricter, so it can find things it missed before.
+
 ## [1.0.1] — 2027-01-01
 
 ### Changed
